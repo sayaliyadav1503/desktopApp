@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Match - Kho Kho Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        .step-active { color: #2563eb; border-color: #2563eb; background-color: #eff6ff; }
+        .step-inactive { color: #94a3b8; border-color: #e2e8f0; background-color: transparent; }
+        .step-completed { color: #10b981; border-color: #10b981; background-color: #ecfdf5; }
+        
+        .excel-table input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            outline: none;
+        }
+        .excel-table tr:hover { background-color: #f8fafc; }
+        .excel-table td { border: 1px solid #f1f5f9; padding: 0; }
+        .excel-table th { background: #f8fafc; font-size: 10px; text-transform: uppercase; padding: 12px; color: #94a3b8; font-weight: 800; border: 1px solid #f1f5f9; }
+        
+        .loading-overlay {
+            position: fixed; inset: 0; background: rgba(255,255,255,0.9);
+            display: flex; align-items: center; justify-content: center; z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+
+        .team-card-select { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; border: 2px solid transparent; }
+        .team-card-select:hover { transform: translateY(-4px); border-color: #cbd5e1; }
+        .team-card-select.selected { border-color: #2563eb; background-color: #eff6ff; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 min-h-screen selection:bg-blue-100 selection:text-blue-700">
+
+    <div id="loader" class="hidden loading-overlay">
+        <div class="text-center">
+            <div class="relative w-20 h-20 mx-auto mb-6">
+                <div class="absolute inset-0 border-4 border-blue-100 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-blue-600 rounded-full border-t-transparent animate-spin"></div>
+            </div>
+            <p class="font-black text-slate-900 text-lg">Finalizing Match Setup</p>
+            <p class="text-slate-400 font-medium text-sm">Syncing rosters and personnel...</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="bg-blue-600 p-2 rounded-xl shadow-lg shadow-blue-200">
+                        <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+                    </a>
+                    <span class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Kho Kho Pro</span>
+                </div>
+                <button onclick="window.history.back()" class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-12">
+        <!-- Progress Steps -->
+        <div class="flex items-center justify-between mb-16 px-4 overflow-x-auto pb-4 custom-scrollbar">
+            <div class="flex flex-col items-center gap-3 min-w-[100px]" id="indicator-1">
+                <div class="w-12 h-12 rounded-2xl border-2 flex items-center justify-center font-black transition-all step-active" id="circle-1">1</div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Logistics</span>
+            </div>
+            <div class="flex-1 h-1 bg-slate-100 mx-4 rounded-full overflow-hidden"><div id="progress-1" class="h-full bg-emerald-500 w-0 transition-all duration-500"></div></div>
+            <div class="flex flex-col items-center gap-3 min-w-[100px]" id="indicator-2">
+                <div class="w-12 h-12 rounded-2xl border-2 flex items-center justify-center font-black transition-all step-inactive" id="circle-2">2</div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Teams</span>
+            </div>
+            <div class="flex-1 h-1 bg-slate-100 mx-4 rounded-full overflow-hidden"><div id="progress-2" class="h-full bg-emerald-500 w-0 transition-all duration-500"></div></div>
+            <div class="flex flex-col items-center gap-3 min-w-[100px]" id="indicator-3">
+                <div class="w-12 h-12 rounded-2xl border-2 flex items-center justify-center font-black transition-all step-inactive" id="circle-3">3</div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Squads</span>
+            </div>
+            <div class="flex-1 h-1 bg-slate-100 mx-4 rounded-full overflow-hidden"><div id="progress-3" class="h-full bg-emerald-500 w-0 transition-all duration-500"></div></div>
+            <div class="flex flex-col items-center gap-3 min-w-[100px]" id="indicator-4">
+                <div class="w-12 h-12 rounded-2xl border-2 flex items-center justify-center font-black transition-all step-inactive" id="circle-4">4</div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Personnel</span>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden min-h-[500px] flex flex-col">
+            <div class="p-10 flex-1">
+                <!-- STEP 1: LOGISTICS -->
+                <div id="step-1-view" class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div>
+                        <h2 class="text-3xl font-black text-slate-900 tracking-tight">Match Logistics</h2>
+                        <p class="text-slate-500 mt-2 font-medium">Select championship and define event timing.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-2 col-span-full">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Championship Event</label>
+                            <select id="tournament-id" onchange="handleTournamentSelect()" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-bold outline-none focus:bg-white focus:border-blue-500/30 transition-all appearance-none cursor-pointer"></select>
+                            <p id="tournament-dates-info" class="text-[10px] font-bold text-blue-600 mt-2 ml-1 italic"></p>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Match Date</label>
+                            <input type="date" id="match-date" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-bold outline-none focus:bg-white focus:border-blue-500/30 transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Start Time</label>
+                            <input type="time" id="match-time" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-bold outline-none focus:bg-white focus:border-blue-500/30 transition-all">
+                        </div>
+                        <div class="space-y-2 col-span-full">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Court / Venue Details</label>
+                            <input type="text" id="court-no" placeholder="e.g. Court Number 1 - Indoor Stadium" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-bold outline-none focus:bg-white focus:border-blue-500/30 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: TEAMS (CARD BASED) -->
+                <div id="step-2-view" class="hidden space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div class="text-center">
+                        <h2 class="text-3xl font-black text-slate-900 tracking-tight">Select Opponents</h2>
+                        <p class="text-slate-500 mt-2 font-medium">Click on the slots below to choose competing units.</p>
+                    </div>
+
+                    <div class="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-16">
+                        <!-- Card Team A -->
+                        <div onclick="openTeamPicker('A')" class="w-full max-w-sm p-8 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200 group hover:border-blue-300 hover:bg-white transition-all cursor-pointer text-center" id="card-team-a">
+                            <div class="w-20 h-20 bg-white rounded-3xl flex items-center justify-center mx-auto mb-6 text-slate-300 text-3xl shadow-sm group-hover:text-blue-500 group-hover:scale-110 transition-all">
+                                <i class="fa-solid fa-shield-halved" id="icon-a"></i>
+                            </div>
+                            <h3 class="text-xl font-black text-slate-400 group-hover:text-slate-900" id="name-a">Select Team A</h3>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-300 mt-2">Slot: Home Team</p>
+                        </div>
+
+                        <div class="w-16 h-16 rounded-full border-4 border-slate-100 flex items-center justify-center font-black italic text-slate-200 text-xl shadow-inner bg-white">VS</div>
+
+                        <!-- Card Team B -->
+                        <div onclick="openTeamPicker('B')" class="w-full max-w-sm p-8 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200 group hover:border-rose-300 hover:bg-white transition-all cursor-pointer text-center" id="card-team-b">
+                            <div class="w-20 h-20 bg-white rounded-3xl flex items-center justify-center mx-auto mb-6 text-slate-300 text-3xl shadow-sm group-hover:text-rose-500 group-hover:scale-110 transition-all">
+                                <i class="fa-solid fa-shield-halved" id="icon-b"></i>
+                            </div>
+                            <h3 class="text-xl font-black text-slate-400 group-hover:text-slate-900" id="name-b">Select Team B</h3>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-300 mt-2">Slot: Away Team</p>
+                        </div>
+                    </div>
+
+                    <!-- Hidden inputs to store IDs for existing logic -->
+                    <input type="hidden" id="team-a-id">
+                    <input type="hidden" id="team-b-id">
+                </div>
+
+                <!-- STEP 3: SQUADS -->
+                <div id="step-3-view" class="hidden space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div class="flex flex-col md:flex-row justify-between items-end gap-6">
+                        <div>
+                            <h2 class="text-3xl font-black text-slate-900 tracking-tight">Lineup Registration</h2>
+                            <p class="text-slate-500 mt-2 font-medium">Register 15 players per team. Use manual entry or Excel import.</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="downloadSample()" class="px-6 py-3 bg-white border border-slate-200 text-slate-600 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 transition-all flex items-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-download"></i> Sample CSV
+                            </button>
+                            <label class="px-6 py-3 bg-emerald-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-700 transition-all flex items-center gap-2 cursor-pointer shadow-xl shadow-emerald-500/20">
+                                <i class="fa-solid fa-file-excel"></i> Import Excel
+                                <input type="file" class="hidden" accept=".xlsx, .xls, .csv" onchange="importExcel(event)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-10">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span id="team-a-name-label" class="text-sm font-black text-blue-600 uppercase tracking-widest">TEAM A</span>
+                                <span class="text-[10px] font-bold text-slate-300 italic">15 Players Required</span>
+                            </div>
+                            <div class="overflow-x-auto rounded-[2rem] border border-slate-100 custom-scrollbar shadow-sm">
+                                <table class="w-full excel-table">
+                                    <thead><tr><th>Kit</th><th>First Name</th><th>Last Name</th><th>Role</th><th>Age</th><th>H (cm)</th></tr></thead>
+                                    <tbody id="squad-a-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span id="team-b-name-label" class="text-sm font-black text-rose-600 uppercase tracking-widest">TEAM B</span>
+                                <span class="text-[10px] font-bold text-slate-300 italic">15 Players Required</span>
+                            </div>
+                            <div class="overflow-x-auto rounded-[2rem] border border-slate-100 custom-scrollbar shadow-sm">
+                                <table class="w-full excel-table">
+                                    <thead><tr><th>Kit</th><th>First Name</th><th>Last Name</th><th>Role</th><th>Age</th><th>H (cm)</th></tr></thead>
+                                    <tbody id="squad-b-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 4: PERSONNEL -->
+                <div id="step-4-view" class="hidden space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <h2 class="text-3xl font-black text-slate-900 tracking-tight">Personnel Assignment</h2>
+                            <p class="text-slate-500 mt-2 font-medium">Assign technical officials and team coaching staff.</p>
+                        </div>
+                        <button onclick="openPersonnelModal()" class="px-6 py-3 bg-blue-50 text-blue-600 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-100 transition-all flex items-center gap-2 border border-blue-100 shadow-sm">
+                            <i class="fa-solid fa-user-plus"></i> Quick Add Personnel
+                        </button>
+                    </div>
+
+                    <!-- Technical Section -->
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-6 bg-blue-600 rounded-full"></div>
+                            <h3 class="font-black text-slate-900 uppercase text-xs tracking-widest">Technical Match Officials</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black uppercase text-slate-400 ml-1">Referee</label>
+                                <select id="off-referee" class="w-full px-5 py-3 bg-slate-50 border border-transparent rounded-xl text-sm font-bold outline-none focus:bg-white focus:border-blue-500/30 transition-all appearance-none cursor-pointer"></select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black uppercase text-slate-400 ml-1">Umpire</label>
+                                <select id="off-umpire" class="w-full px-5 py-3 bg-slate-50 border border-transparent rounded-xl text-sm font-bold outline-none focus:bg-white focus:border-blue-500/30 transition-all appearance-none cursor-pointer"></select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black uppercase text-slate-400 ml-1">Scorer 1</label>
+                                <select id="off-scorer-1" class="w-full px-5 py-3 bg-slate-50 border border-transparent rounded-xl text-sm font-bold outline-none focus:bg-white focus:border-blue-500/30 transition-all appearance-none cursor-pointer"></select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black uppercase text-slate-400 ml-1">Scorer 2</label>
+                                <select id="off-scorer-2" class="w-full px-5 py-3 bg-slate-50 border border-transparent rounded-xl text-sm font-bold outline-none focus:bg-white focus:border-blue-500/30 transition-all appearance-none cursor-pointer"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Team A Personnel -->
+                    <div class="space-y-6 pt-10 border-t border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-6 bg-blue-400 rounded-full"></div>
+                            <h3 id="staff-a-label" class="font-black text-blue-600 uppercase text-xs tracking-widest">Team A Bench Staff</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black uppercase text-slate-400 ml-1">Head Coach</label>
+                                <select id="staff-coach-a" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-bold outline-none focus:bg-white focus:border-blue-500/30 transition-all appearance-none cursor-pointer"></select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black uppercase text-slate-400 ml-1">Team Manager</label>
+                                <select id="staff-manager-a" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-bold outline-none focus:bg-white focus:border-blue-500/30 transition-all appearance-none cursor-pointer"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Team B Personnel -->
+                    <div class="space-y-6 pt-10 border-t border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-6 bg-rose-400 rounded-full"></div>
+                            <h3 id="staff-b-label" class="font-black text-rose-600 uppercase text-xs tracking-widest">Team B Bench Staff</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black uppercase text-slate-400 ml-1">Head Coach</label>
+                                <select id="staff-coach-b" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-bold outline-none focus:bg-white focus:border-blue-500/30 transition-all appearance-none cursor-pointer"></select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black uppercase text-slate-400 ml-1">Team Manager</label>
+                                <select id="staff-manager-b" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-bold outline-none focus:bg-white focus:border-blue-500/30 transition-all appearance-none cursor-pointer"></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Controls -->
+            <div class="p-8 bg-slate-50/50 border-t border-slate-100 flex justify-between items-center">
+                <button id="prev-btn" onclick="prevStep()" class="px-10 py-5 rounded-2xl font-black text-[10px] uppercase tracking-widest text-slate-400 hover:bg-white transition-all border border-transparent hover:border-slate-200">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> Previous
+                </button>
+                <button id="next-btn" onclick="nextStep()" class="px-12 py-5 bg-blue-600 text-white rounded-[1.5rem] font-black text-[10px] uppercase tracking-widest shadow-2xl shadow-blue-500/30 hover:bg-blue-700 active:scale-95 transition-all flex items-center gap-3">
+                    Next Step <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Team Picker Modal -->
+    <div id="team-picker-modal" class="hidden fixed inset-0 z-[110] flex items-center justify-center p-4">
+        <div class="modal-overlay absolute inset-0" onclick="closeTeamPicker()"></div>
+        <div class="bg-white rounded-[2.5rem] p-10 max-w-4xl w-full shadow-2xl relative z-10 animate-in zoom-in duration-300">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900" id="picker-title">Select Team</h2>
+                    <p class="text-slate-500 text-sm font-medium">Search and pick a unit for the match.</p>
+                </div>
+                <button onclick="closeTeamPicker()" class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="relative mb-6">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="team-search" onkeyup="filterTeamsInPicker()" placeholder="Search team by name or short code..." class="w-full pl-12 pr-4 py-4 bg-slate-50 border-none rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-blue-500/5">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[50vh] overflow-y-auto custom-scrollbar pr-2" id="picker-grid">
+                <!-- Teams loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Personnel Quick Add Modal -->
+    <div id="personnel-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="modal-overlay absolute inset-0" onclick="closePersonnelModal()"></div>
+        <div class="bg-white rounded-[2.5rem] p-10 max-w-2xl w-full shadow-2xl relative z-10 animate-in zoom-in duration-300">
+            <div class="flex justify-between items-start mb-8">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900">Quick Add Personnel</h2>
+                    <p class="text-slate-500 text-sm font-medium">Fill in every detail for the registry.</p>
+                </div>
+                <button onclick="closePersonnelModal()" class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="quick-personnel-form" class="space-y-6 max-h-[65vh] overflow-y-auto pr-4 custom-scrollbar">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black uppercase text-slate-400 ml-1">First Name <span class="text-rose-500">*</span></label>
+                        <input type="text" name="first_name" required class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black uppercase text-slate-400 ml-1">Last Name <span class="text-rose-500">*</span></label>
+                        <input type="text" name="last_name" required class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black uppercase text-slate-400 ml-1">Assigned Role <span class="text-rose-500">*</span></label>
+                        <select name="role" required class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm appearance-none">
+                            <option value="Referee">Referee</option>
+                            <option value="Umpire">Umpire</option>
+                            <option value="Scorer">Scorer</option>
+                            <option value="Coach">Coach</option>
+                            <option value="Manager">Manager</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black uppercase text-slate-400 ml-1">Gender</label>
+                        <select name="gender" class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm appearance-none">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black uppercase text-slate-400 ml-1">Mobile Number</label>
+                        <input type="tel" name="mobile_number" class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm" placeholder="+91">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black uppercase text-slate-400 ml-1">Email Address</label>
+                        <input type="email" name="email" class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm" placeholder="email@example.com">
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-50">
+                    <p class="text-[10px] font-black uppercase tracking-[0.2em] text-blue-600 mb-4">Location Registry</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black uppercase text-slate-400 ml-1">Country</label>
+                            <select id="q-country-select" name="country" class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm appearance-none">
+                                <option value="">Select Country</option>
+                                <option value="India">India</option>
+                                <option value="Other">Other (Manual)</option>
+                            </select>
+                            <input type="text" id="q-country-manual" class="hidden mt-2 w-full p-3 bg-white border border-blue-100 rounded-xl text-xs font-bold" placeholder="Country">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black uppercase text-slate-400 ml-1">State</label>
+                            <select id="q-state-select" name="state" disabled class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm appearance-none disabled:opacity-50">
+                                <option value="">Select State</option>
+                            </select>
+                            <input type="text" id="q-state-manual" class="hidden mt-2 w-full p-3 bg-white border border-blue-100 rounded-xl text-xs font-bold" placeholder="State">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black uppercase text-slate-400 ml-1">City</label>
+                            <select id="q-city-select" name="city" disabled class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-sm appearance-none disabled:opacity-50">
+                                <option value="">Select City</option>
+                            </select>
+                            <input type="text" id="q-city-manual" class="hidden mt-2 w-full p-3 bg-white border border-blue-100 rounded-xl text-xs font-bold" placeholder="City">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 pt-6">
+                    <button type="button" onclick="closePersonnelModal()" class="flex-1 py-4 font-black text-[10px] uppercase tracking-widest text-slate-400">Cancel</button>
+                    <button type="submit" class="flex-[2] py-4 bg-slate-900 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg">Save Official & Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let currentStep = 1;
+        let teams = [];
+        let allTournaments = [];
+        let personnel = [];
+        let pickingSide = ''; // 'A' or 'B'
+
+        const locationData = {
+            "India": {
+                "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur"],
+                "Bihar": ["Patna", "Gaya", "Bhagalpur", "Muzaffarpur"],
+                "Delhi": ["New Delhi", "North Delhi", "South Delhi"],
+                "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Nashik"],
+                "Telangana": ["Hyderabad", "Warangal", "Nizamabad"],
+                "Uttar Pradesh": ["Lucknow", "Kanpur", "Ghaziabad"]
+            }
+        };
+
+        async function init() {
+            await loadInitialData();
+            createSquadTable('squad-a-body');
+            createSquadTable('squad-b-body');
+            setupQuickAddLocation();
+            updateUI();
+        }
+
+        async function loadInitialData() {
+            try {
+                const [tRes, tmRes, pRes] = await Promise.all([
+                    fetch(`${API_BASE}/tournaments`),
+                    fetch(`${API_BASE}/teams`),
+                    fetch(`${API_BASE}/personnel`)
+                ]);
+                allTournaments = await tRes.json();
+                teams = await tmRes.json();
+                personnel = await pRes.json();
+
+                const tSelect = document.getElementById('tournament-id');
+                tSelect.innerHTML = '<option value="">Select Championship</option>' + allTournaments.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+                
+                const tid = new URLSearchParams(window.location.search).get('tournament_id');
+                if (tid) { tSelect.value = tid; handleTournamentSelect(); }
+
+                populatePersonnelDropdowns();
+            } catch (err) { console.error("Link to server failed", err); }
+        }
+
+        function populatePersonnelDropdowns() {
+            const rOpts = (role, allowNone = false) => {
+                let opts = allowNone ? '<option value="0">None / Not Applicable</option>' : '<option value="">Select ' + role + '</option>';
+                opts += personnel.filter(p => p.role === role).map(p => `<option value="${p.id}">${p.first_name} ${p.last_name}</option>`).join('');
+                return opts;
+            };
+            
+            document.getElementById('off-referee').innerHTML = rOpts('Referee');
+            document.getElementById('off-umpire').innerHTML = rOpts('Umpire');
+            document.getElementById('off-scorer-1').innerHTML = rOpts('Scorer');
+            document.getElementById('off-scorer-2').innerHTML = rOpts('Scorer');
+            
+            const coaches = rOpts('Coach', true);
+            const managers = rOpts('Manager', true);
+            document.getElementById('staff-coach-a').innerHTML = coaches;
+            document.getElementById('staff-manager-a').innerHTML = managers;
+            document.getElementById('staff-coach-b').innerHTML = coaches;
+            document.getElementById('staff-manager-b').innerHTML = managers;
+        }
+
+        // --- Team Picker Logic ---
+        function openTeamPicker(side) {
+            pickingSide = side;
+            document.getElementById('picker-title').innerText = `Select Team ${side}`;
+            renderTeamsInPicker();
+            document.getElementById('team-picker-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeTeamPicker() {
+            document.getElementById('team-picker-modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function renderTeamsInPicker() {
+            const grid = document.getElementById('picker-grid');
+            const search = document.getElementById('team-search').value.toLowerCase();
+            const otherSideId = pickingSide === 'A' ? document.getElementById('team-b-id').value : document.getElementById('team-a-id').value;
+
+            const filtered = teams.filter(t => 
+                (t.name.toLowerCase().includes(search) || t.short_name.toLowerCase().includes(search)) && 
+                t.id != otherSideId
+            );
+
+            grid.innerHTML = filtered.map(t => `
+                <div onclick="selectTeam(${t.id})" class="p-5 rounded-3xl bg-slate-50 border-2 border-transparent hover:border-blue-300 hover:bg-white transition-all cursor-pointer group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-white shadow-lg" style="background: ${t.color_code || '#2563eb'}">
+                            ${t.short_name[0]}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-black text-slate-900 truncate">${t.name}</p>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">${t.short_name}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterTeamsInPicker() { renderTeamsInPicker(); }
+
+        function selectTeam(id) {
+            const team = teams.find(t => t.id == id);
+            const side = pickingSide;
+            
+            document.getElementById(`team-${side.toLowerCase()}-id`).value = id;
+            const card = document.getElementById(`card-team-${side.toLowerCase()}`);
+            const nameEl = document.getElementById(`name-${side.toLowerCase()}`);
+            const iconEl = document.getElementById(`icon-${side.toLowerCase()}`);
+
+            card.classList.remove('border-dashed', 'bg-slate-50');
+            card.classList.add('bg-white', 'border-solid');
+            card.style.borderColor = team.color_code || '#2563eb';
+            nameEl.innerText = team.name;
+            nameEl.classList.remove('text-slate-400');
+            nameEl.classList.add('text-slate-900');
+            iconEl.style.color = team.color_code || '#2563eb';
+            
+            closeTeamPicker();
+        }
+
+        // --- Rest of logic ---
+        function handleTournamentSelect() {
+            const tid = document.getElementById('tournament-id').value;
+            const t = allTournaments.find(x => x.id == tid);
+            const dateInput = document.getElementById('match-date');
+            const info = document.getElementById('tournament-dates-info');
+
+            if (t) {
+                const todayStr = new Date().toISOString().split('T')[0];
+                const effectiveMin = t.start_date < todayStr ? todayStr : t.start_date;
+                dateInput.min = effectiveMin;
+                dateInput.max = t.end_date;
+                if (!dateInput.value || dateInput.value < effectiveMin) dateInput.value = effectiveMin;
+                info.innerText = `Championship Range: ${new Date(t.start_date).toLocaleDateString()} to ${new Date(t.end_date).toLocaleDateString()}`;
+            } else { info.innerText = ''; }
+        }
+
+        function createSquadTable(bodyId) {
+            const body = document.getElementById(bodyId);
+            body.innerHTML = '';
+            for (let i = 1; i <= 15; i++) {
+                body.innerHTML += `
+                    <tr>
+                        <td class="bg-slate-50/50"><input type="number" class="kit-no text-center" placeholder="${i}" value="${i}"></td>
+                        <td><input type="text" class="fn" placeholder="First Name"></td>
+                        <td><input type="text" class="ln" placeholder="Last Name"></td>
+                        <td><input type="text" class="pos" placeholder="Attacker"></td>
+                        <td><input type="number" class="age" placeholder="22"></td>
+                        <td><input type="text" class="height" placeholder="175"></td>
+                    </tr>`;
+            }
+        }
+
+        function setupQuickAddLocation() {
+            const cS = document.getElementById('q-country-select');
+            const sS = document.getElementById('q-state-select');
+            const ciS = document.getElementById('q-city-select');
+            const cM = document.getElementById('q-country-manual');
+            const sM = document.getElementById('q-state-manual');
+            const ciM = document.getElementById('q-city-manual');
+
+            cS.addEventListener('change', function() {
+                const country = this.value;
+                sS.innerHTML = '<option value="">Select State</option>';
+                ciS.innerHTML = '<option value="">Select City</option>';
+                cM.classList.toggle('hidden', country !== 'Other');
+                if (country === 'Other') { sS.disabled = true; ciS.disabled = true; sM.classList.remove('hidden'); ciM.classList.remove('hidden'); }
+                else if (country && locationData[country]) {
+                    sS.disabled = false;
+                    Object.keys(locationData[country]).sort().forEach(s => sS.add(new Option(s, s)));
+                    sS.add(new Option('Other (Manual)', 'Other'));
+                    sM.classList.add('hidden'); ciM.classList.add('hidden');
+                } else { sS.disabled = true; ciS.disabled = true; }
+            });
+
+            sS.addEventListener('change', function() {
+                const country = cS.value;
+                const state = this.value;
+                ciS.innerHTML = '<option value="">Select City</option>';
+                sM.classList.toggle('hidden', state !== 'Other');
+                if (state === 'Other') { ciS.disabled = true; ciM.classList.remove('hidden'); }
+                else if (state && locationData[country]?.[state]) {
+                    ciS.disabled = false;
+                    locationData[country][state].sort().forEach(c => ciS.add(new Option(c, c)));
+                    ciS.add(new Option('Other (Manual)', 'Other'));
+                    ciM.classList.add('hidden');
+                }
+            });
+
+            ciS.addEventListener('change', function() { ciM.classList.toggle('hidden', this.value !== 'Other'); });
+        }
+
+        function downloadSample() {
+            let csv = "KitNo,FirstName,LastName,Position,Age,Height\n";
+            for(let i=1; i<=15; i++) csv += `${i},PlayerA${i},Surname,Attacker,22,175\n`;
+            for(let i=1; i<=15; i++) csv += `${i+100},PlayerB${i},Surname,Defender,23,178\n`;
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'kho_kho_squad_template.csv'; a.click();
+        }
+
+        function importExcel(event) {
+            const file = event.target.files[0];
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 });
+                const fill = (bodyId, dataRows) => {
+                    const trs = document.getElementById(bodyId).querySelectorAll('tr');
+                    dataRows.forEach((row, i) => {
+                        if (trs[i] && row[0]) {
+                            const inputs = trs[i].querySelectorAll('input');
+                            row.forEach((val, idx) => { if(inputs[idx]) inputs[idx].value = val; });
+                        }
+                    });
+                };
+                fill('squad-a-body', rows.slice(1, 16));
+                fill('squad-b-body', rows.slice(16, 31));
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function collectSquadData(bodyId) {
+            const rows = document.getElementById(bodyId).querySelectorAll('tr');
+            return Array.from(rows).map(tr => {
+                const i = tr.querySelectorAll('input');
+                return { kit_no: i[0].value, first_name: i[1].value, last_name: i[2].value, position: i[3].value, age: i[4].value || null, height: i[5].value || null };
+            }).filter(p => p.first_name.trim() !== "");
+        }
+
+        async function finalize() {
+            const techRefs = ['off-referee', 'off-umpire', 'off-scorer-1', 'off-scorer-2'];
+            if (techRefs.some(id => !document.getElementById(id).value)) return alert("Please assign all Match Officials.");
+
+            document.getElementById('loader').classList.remove('hidden');
+            const tA = document.getElementById('team-a-id').value;
+            const tB = document.getElementById('team-b-id').value;
+
+            try {
+                const sA = collectSquadData('squad-a-body');
+                const sB = collectSquadData('squad-b-body');
+                await Promise.all([
+                    fetch(`${API_BASE}/teams/${tA}/players-bulk`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sA) }),
+                    fetch(`${API_BASE}/teams/${tB}/players-bulk`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sB) })
+                ]);
+
+                const matchData = {
+                    tournament_id: document.getElementById('tournament-id').value,
+                    team_a_id: tA, team_b_id: tB,
+                    match_no: "M-" + Math.floor(Math.random()*900 + 100),
+                    court_no: document.getElementById('court-no').value,
+                    match_date: document.getElementById('match-date').value,
+                    match_time: document.getElementById('match-time').value,
+                    status: 'Scheduled'
+                };
+
+                const resMatch = await fetch(`${API_BASE}/matches`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(matchData) });
+                if (resMatch.ok) window.location.href = `match-selection.html?tournamentId=${matchData.tournament_id}`;
+                else alert("Match schedule failed.");
+            } catch (err) { alert("Critical connection failure."); }
+            finally { document.getElementById('loader').classList.add('hidden'); }
+        }
+
+        function updateUI() {
+            for(let i=1; i<=4; i++) {
+                document.getElementById(`step-${i}-view`).classList.toggle('hidden', i !== currentStep);
+                const circle = document.getElementById(`circle-${i}`);
+                const progress = document.getElementById(`progress-${i}`);
+                if (i < currentStep) {
+                    circle.className = 'w-12 h-12 rounded-2xl border-2 flex items-center justify-center font-black transition-all step-completed';
+                    circle.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    if(progress) progress.style.width = '100%';
+                } else if (i === currentStep) {
+                    circle.className = 'w-12 h-12 rounded-2xl border-2 flex items-center justify-center font-black transition-all step-active scale-110 shadow-xl shadow-blue-500/10';
+                    circle.innerHTML = i;
+                    if(progress) progress.style.width = '0%';
+                } else {
+                    circle.className = 'w-12 h-12 rounded-2xl border-2 flex items-center justify-center font-black transition-all step-inactive';
+                    circle.innerHTML = i;
+                    if(progress) progress.style.width = '0%';
+                }
+            }
+            document.getElementById('prev-btn').style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+            document.getElementById('next-btn').innerHTML = currentStep === 4 ? 'Finalize Match <i class="fa-solid fa-flag-checkered ml-2"></i>' : 'Next Step <i class="fa-solid fa-arrow-right ml-2"></i>';
+            
+            if (currentStep >= 3) {
+                const teamA = teams.find(t => t.id == document.getElementById('team-a-id').value);
+                const teamB = teams.find(t => t.id == document.getElementById('team-b-id').value);
+                document.getElementById('team-a-name-label').innerText = teamA?.name || 'Team A';
+                document.getElementById('team-b-name-label').innerText = teamB?.name || 'Team B';
+                document.getElementById('staff-a-label').innerText = (teamA?.name || 'Team A') + " Coaching Units";
+                document.getElementById('staff-b-label').innerText = (teamB?.name || 'Team B') + " Coaching Units";
+            }
+        }
+
+        function nextStep() { 
+            if (currentStep === 1) {
+                if (!document.getElementById('tournament-id').value) return alert("Select a Tournament.");
+                if (!document.getElementById('match-date').value) return alert("Select a date.");
+            }
+            if (currentStep === 2) {
+                const a = document.getElementById('team-a-id').value;
+                const b = document.getElementById('team-b-id').value;
+                if (!a || !b) return alert("Select two competing teams.");
+            }
+            if (currentStep < 4) { currentStep++; updateUI(); }
+            else finalize(); 
+        }
+        function prevStep() { if (currentStep > 1) { currentStep--; updateUI(); } }
+        function openPersonnelModal() { document.getElementById('personnel-modal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+        function closePersonnelModal() { document.getElementById('personnel-modal').classList.add('hidden'); document.body.style.overflow = 'auto'; }
+
+        document.getElementById('quick-personnel-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            data.status = 'Available';
+
+            if (data.country === 'Other') data.country = document.getElementById('q-country-manual').value;
+            if (data.state === 'Other') data.state = document.getElementById('q-state-manual').value;
+            if (data.city === 'Other') data.city = document.getElementById('q-city-manual').value;
+
+            try {
+                const res = await fetch(`${API_BASE}/personnel`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if (res.ok) {
+                    const result = await res.json();
+                    personnel.push({ id: result.id, ...data });
+                    populatePersonnelDropdowns();
+                    closePersonnelModal();
+                    e.target.reset();
+                }
+            } catch (err) { alert("Failed to add personnel."); }
+        });
+
+        window.onload = init;
+    </script>
+</body>
+</html>

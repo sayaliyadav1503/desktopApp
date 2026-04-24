@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Personnel - Kho Kho Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 min-h-screen selection:bg-blue-100 selection:text-blue-700">
+
+    <!-- Navigation -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="bg-blue-600 p-2 rounded-xl shadow-lg shadow-blue-200">
+                        <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+                    </a>
+                    <span class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Kho Kho Pro</span>
+                </div>
+                <button onclick="window.location.href='officials.html'" class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        <div class="mb-10 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest mb-4">
+                <i class="fa-solid fa-user-tie"></i> Personnel Registry
+            </div>
+            <h1 class="text-4xl font-black text-slate-900 tracking-tight">Add Official or Staff</h1>
+            <p class="text-slate-500 mt-2 text-lg">Register new technical officials or team coaching personnel.</p>
+        </div>
+
+        <form id="personnel-form" class="space-y-8">
+            <!-- Section 1: Identity -->
+            <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm p-10 space-y-8">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white text-xs font-bold">1</div>
+                        <h2 class="text-xl font-black text-slate-900">Personal Information</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">First Name <span class="text-rose-500">*</span></label>
+                            <input type="text" name="first_name" required placeholder="John" 
+                                class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Last Name <span class="text-rose-500">*</span></label>
+                            <input type="text" name="last_name" required placeholder="Doe" 
+                                class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Gender</label>
+                            <select name="gender" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Mobile Number</label>
+                            <input type="tel" name="mobile_number" placeholder="+91 00000 00000" 
+                                class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all">
+                        </div>
+                        <div class="space-y-2 col-span-full">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Email Address</label>
+                            <input type="email" name="email" placeholder="john.doe@example.com" 
+                                class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Role & Assignment -->
+            <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm p-10 space-y-8">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white text-xs font-bold">2</div>
+                        <h2 class="text-xl font-black text-slate-900">Role & Designation</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Official Role <span class="text-rose-500">*</span></label>
+                            <select id="role-select" name="role" required class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none">
+                                <optgroup label="Technical Officials">
+                                    <option value="Referee">Referee</option>
+                                    <option value="Umpire">Umpire</option>
+                                    <option value="Scorer">Official Scorer</option>
+                                </optgroup>
+                                <optgroup label="Team Staff">
+                                    <option value="Coach">Team Coach</option>
+                                    <option value="Manager">Team Manager</option>
+                                    <option value="Physio">Physiotherapist</option>
+                                    <option value="Staff">Support Staff</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="space-y-2" id="team-assignment-wrapper">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Assigned Team</label>
+                            <select id="team-select" name="assigned_team_id" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none">
+                                <option value="">Independent / Official</option>
+                                <!-- Teams loaded dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Location -->
+            <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm p-10 space-y-8">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white text-xs font-bold">3</div>
+                        <h2 class="text-xl font-black text-slate-900">Location Details</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Country</label>
+                            <select id="country-select" name="country" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none">
+                                <option value="">Select Country</option>
+                                <option value="India">India</option>
+                                <option value="USA">USA</option>
+                                <option value="Other">Other (Manual)</option>
+                            </select>
+                            <input type="text" id="country-manual" class="hidden mt-2 w-full px-4 py-3 bg-white border border-blue-100 rounded-xl text-xs font-bold" placeholder="Type Country">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">State</label>
+                            <select id="state-select" name="state" disabled class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none disabled:opacity-50">
+                                <option value="">Select State</option>
+                            </select>
+                            <input type="text" id="state-manual" class="hidden mt-2 w-full px-4 py-3 bg-white border border-blue-100 rounded-xl text-xs font-bold" placeholder="Type State">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">City</label>
+                            <select id="city-select" name="city" disabled class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none disabled:opacity-50">
+                                <option value="">Select City</option>
+                            </select>
+                            <input type="text" id="city-manual" class="hidden mt-2 w-full px-4 py-3 bg-white border border-blue-100 rounded-xl text-xs font-bold" placeholder="Type City">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center justify-end gap-4">
+                <button type="button" onclick="window.location.href='officials.html'" 
+                    class="px-10 py-5 rounded-2xl font-black text-xs uppercase tracking-widest text-slate-400 hover:bg-slate-50 transition-all">
+                    Cancel
+                </button>
+                <button type="submit" id="submit-btn" 
+                    class="px-10 py-5 rounded-2xl font-black text-xs uppercase tracking-widest text-white bg-blue-600 hover:bg-blue-700 transition-all shadow-2xl shadow-blue-500/20 flex items-center gap-2 active:scale-95">
+                    Register Personnel
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4">
+        <div class="bg-white rounded-[3rem] p-12 max-w-sm w-full text-center shadow-2xl animate-in zoom-in duration-300">
+            <div class="w-24 h-24 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-8">
+                <i class="fa-solid fa-user-check text-4xl"></i>
+            </div>
+            <h2 class="text-3xl font-black text-slate-900 mb-3">Successfully Added</h2>
+            <p class="text-slate-500 mb-10 font-medium">The personnel has been registered and is now active in the system.</p>
+            <button onclick="window.location.href='officials.html'" 
+                class="w-full bg-slate-900 text-white font-black py-5 rounded-3xl hover:bg-blue-600 transition-all shadow-xl active:scale-95">
+                Return to Directory
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        const locationData = {
+            "India": {
+                "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur", "Nellore", "Kurnool"],
+                "Bihar": ["Patna", "Gaya", "Bhagalpur", "Muzaffarpur", "Purnia", "Darbhanga"],
+                "Delhi": ["New Delhi", "North Delhi", "South Delhi", "West Delhi"],
+                "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Thane", "Nashik", "Aurangabad"],
+                "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Khammam", "Karimnagar"],
+                "Uttar Pradesh": ["Lucknow", "Kanpur", "Ghaziabad", "Agra", "Meerut", "Varanasi"],
+                "Karnataka": ["Bengaluru", "Hubballi-Dharwad", "Mysuru", "Kalaburagi", "Mangaluru"],
+                "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem"]
+            },
+            "USA": { "California": ["Los Angeles", "San Francisco"], "Texas": ["Houston", "Austin"] }
+        };
+
+        async function init() {
+            await loadTeams();
+            setupLocationDropdowns();
+            
+            // Logic to show/hide team assignment based on role
+            document.getElementById('role-select').addEventListener('change', function() {
+                const teamRoles = ['Coach', 'Manager', 'Physio', 'Staff'];
+                const isTeamRole = teamRoles.includes(this.value);
+                document.getElementById('team-assignment-wrapper').classList.toggle('opacity-50', !isTeamRole);
+                if (!isTeamRole) document.getElementById('team-select').value = '';
+            });
+        }
+
+        async function loadTeams() {
+            try {
+                const res = await fetch(`${API_BASE}/teams`);
+                const teams = await res.json();
+                const select = document.getElementById('team-select');
+                teams.forEach(t => select.add(new Option(t.name, t.id)));
+            } catch (err) { console.error("Teams load fail", err); }
+        }
+
+        function setupLocationDropdowns() {
+            const countrySelect = document.getElementById('country-select');
+            const stateSelect = document.getElementById('state-select');
+            const citySelect = document.getElementById('city-select');
+            const cManual = document.getElementById('country-manual');
+            const sManual = document.getElementById('state-manual');
+            const ciManual = document.getElementById('city-manual');
+
+            countrySelect.addEventListener('change', function() {
+                const country = this.value;
+                stateSelect.innerHTML = '<option value="">Select State</option>';
+                citySelect.innerHTML = '<option value="">Select City</option>';
+                cManual.classList.toggle('hidden', country !== 'Other');
+                
+                if (country === 'Other') {
+                    stateSelect.disabled = true; citySelect.disabled = true;
+                    sManual.classList.remove('hidden'); ciManual.classList.remove('hidden');
+                } else if (country && locationData[country]) {
+                    stateSelect.disabled = false;
+                    Object.keys(locationData[country]).sort().forEach(s => stateSelect.add(new Option(s, s)));
+                    stateSelect.add(new Option('Other (Manual)', 'Other'));
+                    sManual.classList.add('hidden'); ciManual.classList.add('hidden');
+                } else {
+                    stateSelect.disabled = true; citySelect.disabled = true;
+                }
+            });
+
+            stateSelect.addEventListener('change', function() {
+                const country = countrySelect.value;
+                const state = this.value;
+                citySelect.innerHTML = '<option value="">Select City</option>';
+                sManual.classList.toggle('hidden', state !== 'Other');
+                
+                if (state === 'Other') {
+                    citySelect.disabled = true; ciManual.classList.remove('hidden');
+                } else if (state && locationData[country]?.[state]) {
+                    citySelect.disabled = false;
+                    locationData[country][state].sort().forEach(c => citySelect.add(new Option(c, c)));
+                    citySelect.add(new Option('Other (Manual)', 'Other'));
+                    ciManual.classList.add('hidden');
+                } else {
+                    citySelect.disabled = true;
+                }
+            });
+
+            citySelect.addEventListener('change', function() {
+                ciManual.classList.toggle('hidden', this.value !== 'Other');
+            });
+        }
+
+        document.getElementById('personnel-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            if (data.country === 'Other') data.country = document.getElementById('country-manual').value;
+            if (data.state === 'Other') data.state = document.getElementById('state-manual').value;
+            if (data.city === 'Other') data.city = document.getElementById('city-manual').value;
+            
+            data.status = 'Available';
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Registering...';
+
+            try {
+                const res = await fetch(`${API_BASE}/personnel`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) document.getElementById('success-modal').classList.remove('hidden');
+                else {
+                    const err = await res.json();
+                    alert('Error: ' + err.error);
+                    btn.disabled = false;
+                    btn.innerText = 'Register Personnel';
+                }
+            } catch (err) {
+                alert('Connection failed.');
+                btn.disabled = false;
+                btn.innerText = 'Register Personnel';
+            }
+        });
+
+        window.onload = init;
+    </script>
+</body>
+</html>

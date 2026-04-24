@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officials & Staff - Kho Kho Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .skeleton { background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .personnel-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .personnel-card:hover { transform: translateY(-3px); }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 selection:bg-blue-100 selection:text-blue-700">
+
+    <!-- Header / Navigation -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-600 p-2 rounded-xl shadow-lg shadow-blue-200">
+                        <i class="fa-solid fa-shield-halved text-white"></i>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Kho Kho Pro</span>
+                </div>
+                <nav class="hidden lg:flex space-x-2 h-full">
+                    <a href="index.html" class="inline-flex items-center px-4 pt-1 border-b-2 border-transparent text-sm font-medium text-slate-500 hover:text-blue-600 transition-all">Dashboard</a>
+                    <a href="tournaments.html" class="inline-flex items-center px-4 pt-1 border-b-2 border-transparent text-sm font-medium text-slate-500 hover:text-blue-600 transition-all">Tournaments</a>
+                    <a href="teams.html" class="inline-flex items-center px-4 pt-1 border-b-2 border-transparent text-sm font-medium text-slate-500 hover:text-blue-600 transition-all">Teams</a>
+                    <a href="officials.html" class="inline-flex items-center px-4 pt-1 border-b-2 border-blue-600 text-sm font-bold text-blue-600">Officials</a>
+                </nav>
+                <div class="flex items-center gap-4 pl-6 border-l border-slate-100">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-bold leading-none text-slate-900">Admin</p>
+                        <p class="text-[10px] text-blue-600 font-black uppercase mt-1 tracking-widest">Official: Scorer</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-blue-50 border-2 border-blue-100 flex items-center justify-center text-blue-600 font-black text-xs shadow-sm">
+                        SN
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <!-- Hero Section -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest mb-3">
+                    <i class="fa-solid fa-id-card-clip"></i> Personnel Directory
+                </div>
+                <h1 class="text-4xl font-black text-slate-900 tracking-tight">Officials & Staff</h1>
+                <p class="text-slate-500 mt-2 text-lg">Manage technical match officials and affiliated team coaching staff.</p>
+            </div>
+            <a href="create-official.html" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3.5 rounded-2xl font-bold text-sm flex items-center gap-2 shadow-xl shadow-blue-100 transition-all active:scale-95 group">
+                <i class="fa-solid fa-user-plus group-hover:rotate-12 transition-transform"></i> Add Personnel
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Sidebar Filters -->
+            <aside class="lg:col-span-3 space-y-6">
+                <div class="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm sticky top-24">
+                    <h3 class="font-black mb-6 text-[10px] uppercase tracking-widest text-slate-400 border-b border-slate-50 pb-4">Filters</h3>
+                    
+                    <div class="space-y-6">
+                        <!-- Category Filter -->
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Category</label>
+                            <button onclick="filterPersonnel('All')" class="cat-btn w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition-all bg-blue-50 text-blue-600" id="btn-all">All Active Personnel</button>
+                            <button onclick="filterPersonnel('Technical')" class="cat-btn w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-500 hover:bg-slate-50" id="btn-tech">Technical Officials</button>
+                            <button onclick="filterPersonnel('Staff')" class="cat-btn w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-500 hover:bg-slate-50" id="btn-staff">Team Staff Units</button>
+                        </div>
+
+                        <!-- Team Filter -->
+                        <div class="pt-4 border-t border-slate-50">
+                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">Filter by Team</label>
+                            <select id="team-filter" onchange="renderPersonnel(activeCategory)" class="w-full p-3.5 bg-slate-50 border-none rounded-2xl text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/20 transition-all appearance-none cursor-pointer">
+                                <option value="">All Teams / Independent</option>
+                                <!-- Teams loaded dynamically -->
+                            </select>
+                        </div>
+
+                        <div class="mt-4 pt-6 border-t border-slate-50">
+                            <h3 class="font-black mb-4 text-[10px] uppercase tracking-widest text-slate-400">Inventory Stats</h3>
+                            <div class="space-y-4" id="personnel-stats">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-slate-400">Total Personnel</span>
+                                    <span class="text-xs font-black text-slate-900" id="stat-total">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-slate-400">Tech Officials</span>
+                                    <span class="text-xs font-black text-green-600" id="stat-officials">0</span>
+                                </div>
+                            </div>
+                            <button onclick="resetFilters()" class="w-full mt-8 py-3 rounded-xl text-[10px] font-black text-slate-400 hover:text-blue-600 transition-all uppercase tracking-widest">
+                                <i class="fa-solid fa-rotate-left mr-2"></i> Reset Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <section class="lg:col-span-9 space-y-10">
+                <!-- Technical Officials Section -->
+                <div id="technical-section">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-1.5 h-6 bg-blue-600 rounded-full"></div>
+                        <h2 class="text-xl font-black text-slate-900 tracking-tight">Technical Officials</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="officials-container">
+                        <div class="h-28 bg-white rounded-[2rem] border border-slate-100 skeleton"></div>
+                        <div class="h-28 bg-white rounded-[2rem] border border-slate-100 skeleton"></div>
+                    </div>
+                </div>
+
+                <!-- Team Staffs Section -->
+                <div id="staff-section">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-1.5 h-6 bg-orange-500 rounded-full"></div>
+                        <h2 class="text-xl font-black text-slate-900 tracking-tight">Team Affiliated Staff</h2>
+                    </div>
+                    <div class="space-y-6" id="staff-container">
+                        <div class="h-48 bg-white rounded-[2rem] border border-slate-100 skeleton"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let allPersonnel = [];
+        let activeCategory = 'All';
+
+        async function loadData() {
+            try {
+                const [pRes, sRes, tRes] = await Promise.all([
+                    fetch(`${API_BASE}/personnel`),
+                    fetch(`${API_BASE}/dashboard/stats`),
+                    fetch(`${API_BASE}/teams`)
+                ]);
+                
+                allPersonnel = await pRes.json();
+                const stats = await sRes.json();
+                const teams = await tRes.json();
+
+                // Populate Team Filter
+                const teamSelect = document.getElementById('team-filter');
+                teams.forEach(t => teamSelect.add(new Option(t.name, t.id)));
+
+                updateStats(allPersonnel.length, stats.officials);
+                renderPersonnel();
+            } catch (err) {
+                console.error("Failed to load data:", err);
+            }
+        }
+
+        function updateStats(total, officials) {
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-officials').innerText = officials;
+        }
+
+        function renderPersonnel(filter = 'All') {
+            activeCategory = filter;
+            const offContainer = document.getElementById('officials-container');
+            const staffContainer = document.getElementById('staff-container');
+            const selectedTeamId = document.getElementById('team-filter').value;
+            
+            const technicalRoles = ['Referee', 'Scorer', 'Umpire'];
+            const staffRoles = ['Coach', 'Manager', 'Staff', 'Physio'];
+
+            // Category + Team Filtering Logic
+            let filteredPersonnel = allPersonnel;
+            if (selectedTeamId) {
+                filteredPersonnel = allPersonnel.filter(p => p.assigned_team_id == selectedTeamId);
+            }
+
+            const technicalList = filteredPersonnel.filter(p => technicalRoles.includes(p.role));
+            const staffList = filteredPersonnel.filter(p => staffRoles.includes(p.role));
+
+            // Render Technical Section
+            // Note: If a specific team is filtered, technical officials (who are independent) might disappear.
+            // We only show them if no team is selected OR if Category is specifically Technical.
+            const showTechnical = (filter === 'All' || filter === 'Technical') && !selectedTeamId;
+            
+            if (showTechnical) {
+                document.getElementById('technical-section').classList.remove('hidden');
+                offContainer.innerHTML = technicalList.length ? technicalList.map(p => `
+                    <div class="bg-white border border-slate-100 rounded-[2rem] p-6 flex items-center gap-5 personnel-card hover:shadow-xl hover:shadow-blue-500/5 hover:border-blue-500 group">
+                        <div class="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 font-black text-xl border-4 border-white shadow-sm transition-transform group-hover:scale-105">
+                            ${p.first_name[0]}
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-extrabold text-slate-900 text-lg leading-tight">${p.first_name} ${p.last_name}</h4>
+                            <div class="flex flex-wrap items-center gap-3 mt-2">
+                                <span class="text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700">${p.role}</span>
+                                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-tight"><i class="fa-solid fa-location-dot mr-1"></i>${p.city || 'TBA'}</span>
+                            </div>
+                        </div>
+                        <div class="hidden sm:block">
+                            <div class="flex items-center gap-1.5 px-3 py-1 bg-green-50 rounded-xl">
+                                <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                                <span class="text-[9px] font-black text-green-600 uppercase">Available</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('') : '<div class="col-span-full p-10 bg-white rounded-[2rem] border border-slate-50 text-center text-slate-400 italic font-medium">No tech officials registered.</div>';
+            } else {
+                document.getElementById('technical-section').classList.add('hidden');
+            }
+
+            // Render Staffs Section
+            if (filter === 'All' || filter === 'Staff') {
+                document.getElementById('staff-section').classList.remove('hidden');
+                
+                const teams = {};
+                staffList.forEach(p => {
+                    const teamName = p.team_name || 'Independent / Unassigned';
+                    if (!teams[teamName]) teams[teamName] = [];
+                    teams[teamName].push(p);
+                });
+
+                staffContainer.innerHTML = Object.keys(teams).length ? Object.entries(teams).map(([team, members]) => `
+                    <div class="bg-white border border-slate-100 rounded-[2rem] overflow-hidden shadow-sm personnel-card">
+                        <div class="bg-slate-50/50 px-8 py-4 border-b border-slate-50 flex justify-between items-center">
+                            <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                                <i class="fa-solid fa-people-group"></i> ${team}
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-400 bg-white px-3 py-1 rounded-full border border-slate-100">${members.length} Member(s)</span>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            ${members.map(m => `
+                                <div class="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-100 group">
+                                    <div class="w-12 h-12 rounded-xl bg-orange-50 flex items-center justify-center text-orange-600 font-black text-lg border-2 border-white shadow-sm">
+                                        ${m.first_name[0]}
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors uppercase tracking-tight">${m.first_name} ${m.last_name}</p>
+                                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">${m.role}</p>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm">
+                                            <i class="fa-solid fa-phone text-[10px]"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('') : '<div class="p-10 bg-white rounded-[2rem] border border-slate-50 text-center text-slate-400 italic font-medium">No team affiliated staff found matching these filters.</div>';
+            } else {
+                document.getElementById('staff-section').classList.add('hidden');
+            }
+        }
+
+        function filterPersonnel(category) {
+            const btns = { 'All': 'btn-all', 'Technical': 'btn-tech', 'Staff': 'btn-staff' };
+            Object.values(btns).forEach(id => {
+                document.getElementById(id).classList.remove('bg-blue-50', 'text-blue-600');
+                document.getElementById(id).classList.add('text-slate-500', 'hover:bg-slate-50');
+            });
+            document.getElementById(btns[category]).classList.add('bg-blue-50', 'text-blue-600');
+            document.getElementById(btns[category]).classList.remove('text-slate-500', 'hover:bg-slate-50');
+
+            renderPersonnel(category);
+        }
+
+        function resetFilters() {
+            document.getElementById('team-filter').value = '';
+            filterPersonnel('All');
+        }
+
+        window.addEventListener('DOMContentLoaded', loadData);
+    </script>
+</body>
+</html>

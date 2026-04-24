@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Selection - Kho Kho</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        .shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #f8f8f8 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="bg-blue-600 p-2 rounded-lg transition-transform hover:scale-105">
+                        <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+                    </a>
+                    <span class="text-xl font-bold tracking-tight">Kho Kho</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <p class="text-sm font-bold leading-none">Admin</p>
+                        <p class="text-[10px] text-blue-600 font-black uppercase mt-1 tracking-widest">Official: Scorer</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-blue-50 border-2 border-blue-100 flex items-center justify-center text-blue-600 font-black text-xs">
+                        SN
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        <!-- Welcome Header -->
+        <div class="mb-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div>
+                <h1 class="text-3xl font-black text-gray-900">Welcome, Admin!</h1>
+                <p class="text-gray-500 mt-1 font-medium italic">Match Selection Dashboard for <span class="text-blue-600 font-bold" id="tournament-context">Loading Championship...</span></p>
+            </div>
+            <button id="add-match-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3.5 rounded-2xl font-bold text-sm flex items-center gap-2 shadow-xl shadow-blue-100 transition-all active:scale-95 group">
+                <i class="fa-solid fa-plus group-hover:rotate-90 transition-transform"></i> Schedule New Match
+            </button>
+        </div>
+
+        <!-- Assigned Matches Card -->
+        <div class="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-lg font-black text-gray-900 uppercase tracking-tight">Assigned Matches</h2>
+                    <span id="match-count" class="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">00</span>
+                </div>
+                
+                <div class="relative w-full md:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                    <input type="text" id="match-search" onkeyup="filterMatches()" placeholder="Search Match # or Team..." class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-transparent rounded-2xl outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm font-medium">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left" id="matches-table">
+                    <thead class="bg-gray-50 border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                        <tr>
+                            <th class="px-8 py-5">Match #</th>
+                            <th class="px-8 py-5">Teams</th>
+                            <th class="px-8 py-5">Court #</th>
+                            <th class="px-8 py-5">Match Date</th>
+                            <th class="px-8 py-5">Start Time</th>
+                            <th class="px-8 py-5">Status</th>
+                            <th class="px-8 py-5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100" id="match-list-body">
+                        <!-- Shimmer Loading State -->
+                        <tr>
+                            <td colspan="7" class="px-8 py-12 text-center text-gray-400 font-medium">
+                                <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Syncing with database...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Dashboard Help -->
+        <div class="mt-8 p-6 bg-blue-600 rounded-3xl text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl shadow-blue-500/20">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-md">
+                    <i class="fa-solid fa-circle-info text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold">Scoring Tip</h3>
+                    <p class="text-xs text-blue-100">Ensure you have the team lineups confirmed before starting the toss process.</p>
+                </div>
+            </div>
+            <a href="tournaments.html" class="bg-white text-blue-600 px-6 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all hover:bg-blue-50">
+                Switch Tournament
+            </a>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let allMatches = [];
+        const urlParams = new URLSearchParams(window.location.search);
+        const selectedTournamentId = urlParams.get('tournamentId');
+
+        async function init() {
+            if (!selectedTournamentId) {
+                // Redirect back if no tournament is selected
+                window.location.href = 'tournaments.html';
+                return;
+            }
+
+            // Link the add match button to the create-match page with the tournament ID
+            document.getElementById('add-match-btn').onclick = () => {
+                window.location.href = `create-match.html?tournament_id=${selectedTournamentId}`;
+            };
+
+            await loadTournamentInfo();
+            await fetchMatches();
+        }
+
+        async function loadTournamentInfo() {
+            try {
+                const res = await fetch(`${API_BASE}/tournaments/${selectedTournamentId}`);
+                const data = await res.json();
+                if (data && data.name) {
+                    document.getElementById('tournament-context').innerText = data.name;
+                }
+            } catch (err) {
+                console.error("Failed to load tournament info");
+            }
+        }
+
+        async function fetchMatches() {
+            const body = document.getElementById('match-list-body');
+            try {
+                // Fetch matches filtered by tournament_id
+                const res = await fetch(`${API_BASE}/matches?tournament_id=${selectedTournamentId}`);
+                allMatches = await res.json();
+                
+                renderMatches(allMatches);
+                document.getElementById('match-count').innerText = allMatches.length.toString().padStart(2, '0');
+            } catch (err) {
+                body.innerHTML = `<tr><td colspan="7" class="px-8 py-12 text-center text-red-500 font-bold">Error: Could not connect to the database server.</td></tr>`;
+            }
+        }
+
+        function renderMatches(matches) {
+            const body = document.getElementById('match-list-body');
+            
+            if (matches.length === 0) {
+                body.innerHTML = `<tr><td colspan="7" class="px-8 py-12 text-center text-gray-400">No matches found for this tournament.</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = matches.map(match => {
+                const isLive = match.status === 'Live';
+                const isCompleted = match.status === 'Completed';
+                
+                return `
+                    <tr class="hover:bg-blue-50/50 transition-colors group ${isCompleted ? 'opacity-60' : ''}">
+                        <td class="px-8 py-6 font-mono font-bold ${isLive ? 'text-blue-600' : 'text-gray-500'}">${match.match_no || 'TBD'}</td>
+                        <td class="px-8 py-6">
+                            <div class="flex items-center gap-3">
+                                <span class="font-black text-gray-900">${match.team_a_name || 'TBD'}</span>
+                                <span class="text-[10px] font-black text-gray-300 uppercase italic">vs</span>
+                                <span class="font-black text-gray-900">${match.team_b_name || 'TBD'}</span>
+                            </div>
+                        </td>
+                        <td class="px-8 py-6 text-sm font-bold text-gray-500">${match.court_no || '-'}</td>
+                        <td class="px-8 py-6 text-sm font-medium text-gray-500">${formatDate(match.match_date)}</td>
+                        <td class="px-8 py-6 text-sm font-medium text-gray-500">${formatTime(match.match_time)}</td>
+                        <td class="px-8 py-6">
+                            ${getStatusBadge(match.status)}
+                        </td>
+                        <td class="px-8 py-6 text-right">
+                            ${getActionBtn(match)}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function getStatusBadge(status) {
+            switch(status) {
+                case 'Live':
+                    return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black bg-green-100 text-green-700 uppercase">
+                                <span class="w-1 h-1 bg-green-500 rounded-full mr-1.5 animate-pulse"></span> Live
+                            </span>`;
+                case 'Completed':
+                    return `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-gray-100 text-gray-400 uppercase">Completed</span>`;
+                default:
+                    return `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-blue-50 text-blue-600 uppercase">Scheduled</span>`;
+            }
+        }
+
+        function getActionBtn(match) {
+            if (match.status === 'Completed') {
+                return `<button class="text-gray-400 font-black text-[10px] uppercase tracking-widest">Summary</button>`;
+            }
+            return `<button onclick="enterScoring(${match.id})" class="bg-blue-600 text-white px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all">
+                        ${match.status === 'Live' ? 'Continue' : 'Start'}
+                    </button>`;
+        }
+
+        function enterScoring(id) {
+            localStorage.setItem('activeMatchId', id);
+            window.location.href = `match-toss.html?matchId=${id}`;
+        }
+
+        function filterMatches() {
+            const query = document.getElementById('match-search').value.toLowerCase();
+            const filtered = allMatches.filter(m => 
+                (m.match_no && m.match_no.toLowerCase().includes(query)) || 
+                (m.team_a_name && m.team_a_name.toLowerCase().includes(query)) || 
+                (m.team_b_name && m.team_b_name.toLowerCase().includes(query))
+            );
+            renderMatches(filtered);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return 'TBA';
+            const options = { day: '2-digit', month: 'short', year: 'numeric' };
+            return new Date(dateStr).toLocaleDateString('en-GB', options);
+        }
+
+        function formatTime(timeStr) {
+            if (!timeStr) return 'TBA';
+            const [h, m] = timeStr.split(':');
+            const hh = parseInt(h);
+            const ampm = hh >= 12 ? 'pm' : 'am';
+            const displayH = hh % 12 || 12;
+            return `${displayH}:${m} ${ampm}`;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

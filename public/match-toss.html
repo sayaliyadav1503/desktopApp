@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Toss & Lineup - Kho Kho</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .choice-btn.active { background-color: #2563eb; color: white; border-color: #2563eb; }
+        .choice-btn { background-color: #f3f4f6; color: #4b5563; border: 2px solid transparent; }
+        
+        .lineup-scroll::-webkit-scrollbar { width: 4px; }
+        .lineup-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .lineup-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen">
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 z-[100] bg-white flex items-center justify-center">
+        <div class="text-center">
+            <div class="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="font-black text-gray-400 uppercase tracking-widest text-xs">Fetching Match Data...</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="bg-blue-600 p-2 rounded-lg">
+                        <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+                    </a>
+                    <span class="text-xl font-bold tracking-tight">Kho Kho</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-xs font-black text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full">Match Preparation</span>
+                    <button onclick="window.location.href='index.html'" class="text-gray-400 hover:text-gray-600">
+                        <i class="fa-solid fa-xmark text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-10">
+        
+        <!-- STEP 1: TOSS RESULT -->
+        <section id="step-toss" class="animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div class="mb-8">
+                <h1 class="text-3xl font-black text-gray-900">Toss Result</h1>
+                <p class="text-gray-500 mt-1 font-medium">Record the results of the official match toss for <span class="text-blue-600 font-bold" id="toss-match-label">this match</span>.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-gray-200 shadow-sm p-8 space-y-8">
+                <div>
+                    <label class="block text-sm font-black text-gray-400 uppercase tracking-widest mb-6">Toss Won By</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="toss-winner-container"></div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-black text-gray-400 uppercase tracking-widest mb-4">Winner's Choice</label>
+                    <div class="inline-flex p-1 bg-gray-100 rounded-xl">
+                        <button onclick="setChoice('ATK')" id="btn-atk" class="choice-btn active px-10 py-3 rounded-lg font-black text-xs uppercase tracking-widest transition-all">Attack</button>
+                        <button onclick="setChoice('DEF')" id="btn-def" class="choice-btn px-10 py-3 rounded-lg font-black text-xs uppercase tracking-widest transition-all ml-1">Defense</button>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-gray-100 flex justify-end gap-4">
+                    <button onclick="window.location.href='index.html'" class="px-8 py-3 rounded-xl font-bold text-gray-400 border border-gray-200 hover:bg-gray-50 transition-all">Cancel</button>
+                    <button onclick="goToLineup()" class="px-10 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-500/20 transition-all">Next: Set Lineup</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: TEAM LINE UP -->
+        <section id="step-lineup" class="hidden animate-in fade-in slide-in-from-right-4 duration-500">
+            <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl font-black text-gray-900">Match Squads</h1>
+                    <p class="text-gray-500 mt-1 font-medium italic">Select the <span class="text-blue-600 font-bold">Starting 9</span> players for each team.</p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="px-4 py-2 bg-blue-50 rounded-xl border border-blue-100 text-center">
+                        <p class="text-[10px] font-black text-blue-400 uppercase leading-none mb-1" id="label-team-a">Team A</p>
+                        <p class="text-lg font-black text-blue-700 leading-none" id="count-a">0/9</p>
+                    </div>
+                    <div class="px-4 py-2 bg-rose-50 rounded-xl border border-rose-100 text-center">
+                        <p class="text-[10px] font-black text-rose-400 uppercase leading-none mb-1" id="label-team-b">Team B</p>
+                        <p class="text-lg font-black text-rose-700 leading-none" id="count-b">0/9</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden flex flex-col h-[500px]">
+                    <div id="team-a-header" class="p-4 bg-blue-600 text-white font-black text-xs uppercase tracking-widest text-center">Team A</div>
+                    <div class="flex-1 overflow-y-auto lineup-scroll">
+                        <table class="w-full text-left text-sm">
+                            <thead class="sticky top-0 bg-white border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                <tr><th class="px-4 py-3 w-16 text-center">Pick</th><th class="px-4 py-3 w-16">Kit</th><th class="px-4 py-3">Player Name</th><th class="px-4 py-3">Role</th></tr>
+                            </thead>
+                            <tbody id="lineup-a-body" class="divide-y divide-gray-50"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden flex flex-col h-[500px]">
+                    <div id="team-b-header" class="p-4 bg-rose-600 text-white font-black text-xs uppercase tracking-widest text-center">Team B</div>
+                    <div class="flex-1 overflow-y-auto lineup-scroll">
+                        <table class="w-full text-left text-sm">
+                            <thead class="sticky top-0 bg-white border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                <tr><th class="px-4 py-3 w-16 text-center">Pick</th><th class="px-4 py-3 w-16">Kit</th><th class="px-4 py-3">Player Name</th><th class="px-4 py-3">Role</th></tr>
+                            </thead>
+                            <tbody id="lineup-b-body" class="divide-y divide-gray-50"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center bg-white p-6 rounded-3xl border border-gray-200 shadow-sm">
+                <button onclick="goToToss()" class="px-8 py-3 rounded-xl font-bold text-gray-400 border border-gray-200 hover:bg-gray-50 transition-all">Back</button>
+                <button onclick="goToConfirm()" id="btn-to-confirm" class="px-10 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed">Review Details</button>
+            </div>
+        </section>
+
+        <!-- STEP 3: CONFIRM DETAILS -->
+        <section id="step-confirm" class="hidden animate-in fade-in zoom-in-95 duration-500">
+            <div class="mb-8">
+                <h1 class="text-3xl font-black text-gray-900">Final Confirmation</h1>
+                <p class="text-gray-500 mt-1 font-medium">Verify the toss and starting lineups before starting the timer.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden mb-8">
+                <div class="p-8 border-b border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Toss Won By</p>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center text-blue-600"><i class="fa-solid fa-trophy"></i></div>
+                            <p class="text-lg font-black text-gray-900" id="display-toss-winner">-</p>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Opening Strategy</p>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-amber-50 rounded-full flex items-center justify-center text-amber-600"><i class="fa-solid fa-bolt-lightning"></i></div>
+                            <p class="text-lg font-black text-blue-600" id="display-choice">-</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-12 bg-gray-50/30">
+                    <div>
+                        <p id="confirm-team-a-label" class="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-4">Team A (Starting 9)</p>
+                        <div id="confirm-list-a" class="space-y-1"></div>
+                    </div>
+                    <div>
+                        <p id="confirm-team-b-label" class="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-4">Team B (Starting 9)</p>
+                        <div id="confirm-list-b" class="space-y-1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center bg-blue-600 p-8 rounded-[2.5rem] text-white shadow-xl shadow-blue-500/30 gap-6">
+                <button onclick="goToLineup()" class="font-bold text-blue-100 hover:text-white transition-colors">Adjust Lineups</button>
+                <button onclick="beginMatch()" class="bg-white text-blue-600 px-16 py-5 rounded-2xl font-black uppercase tracking-widest shadow-2xl hover:scale-105 transition-all flex items-center gap-3">
+                    Start Match Timer <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        let matchId = urlParams.get('matchId');
+        
+        let matchData = null;
+        let choice = 'ATK';
+        let selectedPlayersA = [];
+        let selectedPlayersB = [];
+
+        async function init() {
+            // STEP 1: Recover ID if missing from URL
+            if (!matchId) {
+                matchId = localStorage.getItem('activeMatchId');
+            }
+
+            // STEP 2: Automatic recovery from server if still missing
+            if (!matchId) {
+                try {
+                    const latestRes = await fetch(`${API_BASE}/matches/latest/id`);
+                    const latestData = await latestRes.json();
+                    if (latestData.matchId) {
+                        matchId = latestData.matchId;
+                    }
+                } catch (err) {
+                    console.error("Silent fetch of latest ID failed");
+                }
+            }
+
+            // Critical Error: No ID found anywhere
+            if (!matchId) {
+                alert("Critical: No Match ID found. Returning to dashboard.");
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // SUCCESS: We have an ID. 
+            // Update search bar WITHOUT reloading to ensure user sees the ID
+            if (!urlParams.get('matchId')) {
+                const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?matchId=' + matchId;
+                window.history.replaceState({path: newUrl}, '', newUrl);
+            }
+
+            // Save for future sessions
+            localStorage.setItem('activeMatchId', matchId);
+
+            try {
+                const res = await fetch(`${API_BASE}/matches/${matchId}`);
+                if (!res.ok) throw new Error("Match not found");
+                matchData = await res.json();
+                
+                document.getElementById('toss-match-label').innerText = `${matchData.team_a_name} vs ${matchData.team_b_name}`;
+                document.getElementById('team-a-header').innerText = matchData.team_a_name;
+                document.getElementById('team-b-header').innerText = matchData.team_b_name;
+                document.getElementById('label-team-a').innerText = matchData.team_a_name;
+                document.getElementById('label-team-b').innerText = matchData.team_b_name;
+
+                const winnerContainer = document.getElementById('toss-winner-container');
+                winnerContainer.innerHTML = `
+                    <label class="relative flex items-center p-5 border-2 border-gray-100 rounded-2xl cursor-pointer hover:bg-gray-50 transition-all has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 group">
+                        <input type="radio" name="toss_winner" value="${matchData.team_a_id}" class="w-5 h-5 text-blue-600" checked>
+                        <span class="ml-4 font-bold text-gray-900 group-has-[:checked]:text-blue-700">${matchData.team_a_name}</span>
+                    </label>
+                    <label class="relative flex items-center p-5 border-2 border-gray-100 rounded-2xl cursor-pointer hover:bg-gray-50 transition-all has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 group">
+                        <input type="radio" name="toss_winner" value="${matchData.team_b_id}" class="w-5 h-5 text-blue-600">
+                        <span class="ml-4 font-bold text-gray-900 group-has-[:checked]:text-blue-700">${matchData.team_b_name}</span>
+                    </label>
+                `;
+
+                renderLineupTable('lineup-a-body', matchData.players_a, 'A');
+                renderLineupTable('lineup-b-body', matchData.players_b, 'B');
+
+                document.getElementById('loading-overlay').classList.add('hidden');
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loading-overlay').innerHTML = `<div class="text-center"><p class="text-red-500 font-bold mb-4">Error loading Match ${matchId}</p><button onclick="window.location.href='index.html'" class="bg-blue-600 text-white px-6 py-2 rounded-lg">Back to Home</button></div>`;
+            }
+        }
+
+        function renderLineupTable(containerId, players, teamKey) {
+            const body = document.getElementById(containerId);
+            if (!body) return;
+            body.innerHTML = players.map(p => `
+                <tr class="hover:bg-gray-50 group transition-colors">
+                    <td class="px-4 py-4 text-center">
+                        <input type="checkbox" onchange="togglePlayer('${teamKey}', ${p.kit_no})" 
+                               class="w-5 h-5 rounded border-gray-300 text-blue-600 cursor-pointer">
+                    </td>
+                    <td class="px-4 py-4 font-mono font-black text-gray-400 group-hover:text-blue-600 transition-colors">${p.kit_no}</td>
+                    <td class="px-4 py-4">
+                        <p class="font-bold text-gray-900 leading-tight">${p.first_name} ${p.last_name}</p>
+                        <p class="text-[10px] text-gray-400 font-medium">${p.height || '-'} | ${p.age || '-'} Years</p>
+                    </td>
+                    <td class="px-4 py-4">
+                        <span class="px-2 py-1 rounded-md bg-gray-100 text-[9px] font-black uppercase tracking-widest text-gray-500">${p.position || 'Player'}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function togglePlayer(teamKey, kitNo) {
+            const selected = teamKey === 'A' ? selectedPlayersA : selectedPlayersB;
+            const index = selected.indexOf(kitNo);
+            
+            if (index > -1) {
+                selected.splice(index, 1);
+            } else {
+                if (selected.length < 9) {
+                    selected.push(kitNo);
+                } else {
+                    event.target.checked = false;
+                }
+            }
+
+            document.getElementById(`count-${teamKey.toLowerCase()}`).innerText = `${selected.length}/9`;
+            validateLineups();
+        }
+
+        function validateLineups() {
+            const btn = document.getElementById('btn-to-confirm');
+            btn.disabled = !(selectedPlayersA.length === 9 && selectedPlayersB.length === 9);
+        }
+
+        function setChoice(val) {
+            choice = val;
+            document.getElementById('btn-atk').classList.toggle('active', val === 'ATK');
+            document.getElementById('btn-def').classList.toggle('active', val === 'DEF');
+        }
+
+        function goToToss() {
+            document.getElementById('step-toss').classList.remove('hidden');
+            document.getElementById('step-lineup').classList.add('hidden');
+            document.getElementById('step-confirm').classList.add('hidden');
+        }
+
+        function goToLineup() {
+            document.getElementById('step-toss').classList.add('hidden');
+            document.getElementById('step-lineup').classList.remove('hidden');
+            document.getElementById('step-confirm').classList.add('hidden');
+        }
+
+        function goToConfirm() {
+            const winnerId = document.querySelector('input[name="toss_winner"]:checked').value;
+            const winnerName = winnerId == matchData.team_a_id ? matchData.team_a_name : matchData.team_b_name;
+            
+            document.getElementById('display-toss-winner').innerText = winnerName;
+            document.getElementById('display-choice').innerText = choice === 'ATK' ? 'Attacking First (ATK)' : 'Defending First (DEF)';
+
+            document.getElementById('confirm-team-a-label').innerText = `${matchData.team_a_name} (9 Players)`;
+            document.getElementById('confirm-team-b-label').innerText = `${matchData.team_b_name} (9 Players)`;
+
+            renderConfirmList('confirm-list-a', matchData.players_a, selectedPlayersA);
+            renderConfirmList('confirm-list-b', matchData.players_b, selectedPlayersB);
+
+            document.getElementById('step-toss').classList.add('hidden');
+            document.getElementById('step-lineup').classList.add('hidden');
+            document.getElementById('step-confirm').classList.remove('hidden');
+        }
+
+        function renderConfirmList(containerId, allPlayers, selectedKitNos) {
+            const container = document.getElementById(containerId);
+            const selected = allPlayers.filter(p => selectedKitNos.includes(p.kit_no));
+            container.innerHTML = selected.map(p => `
+                <div class="flex justify-between items-center py-2 px-3 bg-white border border-gray-100 rounded-xl mb-1">
+                    <span class="font-bold text-gray-900 text-sm">${p.first_name} ${p.last_name}</span>
+                    <span class="font-mono font-black text-xs text-blue-600">#${p.kit_no}</span>
+                </div>
+            `).join('');
+        }
+
+        async function beginMatch() {
+            if (!matchId) {
+                alert("Error: Match ID lost. Please restart from dashboard.");
+                return;
+            }
+
+            const tossWinnerId = document.querySelector('input[name="toss_winner"]:checked').value;
+            const updates = {
+                toss_winner_id: tossWinnerId,
+                toss_choice: choice,
+                status: 'Live'
+            };
+
+            try {
+                await fetch(`${API_BASE}/matches/${matchId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updates)
+                });
+
+                // Crucial: Persistence for session
+                localStorage.setItem(`lineup_${matchId}_A`, JSON.stringify(selectedPlayersA));
+                localStorage.setItem(`lineup_${matchId}_B`, JSON.stringify(selectedPlayersB));
+                
+                // Explicit navigation with verified ID
+                window.location.href = `scorer.html?matchId=${matchId}`;
+            } catch (err) {
+                alert("Failed to finalize toss. Check server connection.");
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

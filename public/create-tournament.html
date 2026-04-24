@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup Tournament - Kho Kho Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 min-h-screen selection:bg-blue-100 selection:text-blue-700">
+
+    <!-- Navigation -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="bg-blue-600 p-2 rounded-xl shadow-lg shadow-blue-200">
+                        <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+                    </a>
+                    <span class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Kho Kho Pro</span>
+                </div>
+                <button onclick="window.location.href='index.html'" class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        <div class="mb-10 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest mb-4">
+                <i class="fa-solid fa-trophy"></i> Championship Setup
+            </div>
+            <h1 class="text-4xl font-black text-slate-900 tracking-tight">Setup Tournament</h1>
+            <p class="text-slate-500 mt-2 text-lg">Configure your professional event fixtures and rules.</p>
+        </div>
+
+        <form id="tournament-form" class="space-y-8">
+            <!-- Step 1: Basic Identity -->
+            <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm p-10 space-y-8">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white text-xs font-bold">1</div>
+                        <h2 class="text-xl font-black text-slate-900">General Information</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2 col-span-full">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Championship Name <span class="text-rose-500">*</span></label>
+                            <input type="text" name="name" required placeholder="e.g. 54th Senior National Kho Kho Championship" 
+                                class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all">
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Tournament Level <span class="text-rose-500">*</span></label>
+                            <select id="tournament-level" name="level" required class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none">
+                                <option value="National">National (Championship)</option>
+                                <option value="State">State (Regional)</option>
+                                <option value="Local">Local (Club / District)</option>
+                                <option value="Other">Custom Event</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Tournament Format</label>
+                            <select name="format" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none">
+                                <option value="League-cum-Knockout">League-cum-Knockout</option>
+                                <option value="Knockout">Straight Knockout</option>
+                                <option value="League">Pure League</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Location & Venue -->
+            <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm p-10 space-y-8">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white text-xs font-bold">2</div>
+                        <h2 class="text-xl font-black text-slate-900">Location & Venue</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="space-y-2" id="country-wrapper">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Country</label>
+                            <select id="country-select" name="country" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none">
+                                <option value="">Select Country</option>
+                                <option value="India">India</option>
+                                <option value="USA">USA</option>
+                                <option value="Other">Other (Manual)</option>
+                            </select>
+                            <input type="text" id="country-manual" class="hidden mt-2 w-full px-4 py-3 bg-white border border-blue-100 rounded-xl text-xs font-bold" placeholder="Type Country Name">
+                        </div>
+
+                        <div class="space-y-2" id="state-wrapper">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">State</label>
+                            <select id="state-select" name="state" disabled class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none disabled:opacity-50">
+                                <option value="">Select State</option>
+                            </select>
+                            <input type="text" id="state-manual" class="hidden mt-2 w-full px-4 py-3 bg-white border border-blue-100 rounded-xl text-xs font-bold" placeholder="Type State Name">
+                        </div>
+
+                        <div class="space-y-2" id="city-wrapper">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">City</label>
+                            <select id="city-select" name="city" disabled class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none disabled:opacity-50">
+                                <option value="">Select City</option>
+                            </select>
+                            <input type="text" id="city-manual" class="hidden mt-2 w-full px-4 py-3 bg-white border border-blue-100 rounded-xl text-xs font-bold" placeholder="Type City Name">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Venue / Stadium Name</label>
+                        <input type="text" name="venue" placeholder="e.g. Balewadi Sports Complex, Court #1" 
+                            class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Rules & Dates -->
+            <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm p-10 space-y-8">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white text-xs font-bold">3</div>
+                        <h2 class="text-xl font-black text-slate-900">Rules & Schedule</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Start Date</label>
+                            <input type="date" name="start_date" required class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">End Date</label>
+                            <input type="date" name="end_date" required class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Section</label>
+                            <select name="section" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none">
+                                <option value="Senior">Senior</option>
+                                <option value="Junior">Junior</option>
+                                <option value="Sub-Junior">Sub-Junior</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Gender</label>
+                            <select name="gender" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Turn Time</label>
+                            <select name="max_time" class="w-full px-6 py-4 bg-slate-50 border border-transparent rounded-2xl text-sm font-semibold outline-none focus:bg-white focus:border-blue-500/30 focus:ring-4 focus:ring-blue-500/5 transition-all appearance-none">
+                                <option value="540">9 Minutes</option>
+                                <option value="420">7 Minutes</option>
+                                <option value="300">5 Minutes</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center justify-end gap-4">
+                <button type="button" onclick="window.location.href='index.html'" 
+                    class="px-10 py-5 rounded-2xl font-black text-xs uppercase tracking-widest text-slate-400 hover:bg-slate-50 transition-all">
+                    Cancel
+                </button>
+                <button type="submit" id="submit-btn" 
+                    class="px-10 py-5 rounded-2xl font-black text-xs uppercase tracking-widest text-white bg-blue-600 hover:bg-blue-700 transition-all shadow-2xl shadow-blue-500/20 flex items-center gap-2 active:scale-95">
+                    Register Championship
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4">
+        <div class="bg-white rounded-[3rem] p-12 max-w-sm w-full text-center shadow-2xl animate-in zoom-in duration-300">
+            <div class="w-24 h-24 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-8">
+                <i class="fa-solid fa-check text-4xl"></i>
+            </div>
+            <h2 class="text-3xl font-black text-slate-900 mb-3">Event Created</h2>
+            <p class="text-slate-500 mb-10 font-medium">Tournament has been registered and is ready for team entries.</p>
+            <button onclick="window.location.href='index.html'" 
+                class="w-full bg-slate-900 text-white font-black py-5 rounded-3xl hover:bg-blue-600 transition-all shadow-xl active:scale-95">
+                Go to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        // Location Data (Same logic as staff page)
+        const locationData = {
+            "India": {
+                "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur"],
+                "Bihar": ["Patna", "Gaya", "Bhagalpur", "Muzaffarpur", "Purnia", "Darbhanga"],
+                "Delhi": ["New Delhi", "North Delhi", "South Delhi"],
+                "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Nashik", "Kolhapur"],
+                "Telangana": ["Hyderabad", "Warangal", "Nizamabad"],
+                "Uttar Pradesh": ["Lucknow", "Kanpur", "Ghaziabad", "Agra", "Meerut"],
+                "West Bengal": ["Kolkata", "Howrah", "Siliguri"]
+            },
+            "USA": {
+                "California": ["Los Angeles", "San Francisco"],
+                "Texas": ["Houston", "Austin"]
+            }
+        };
+
+        // UI Logic for Levels and Cascading Dropdowns
+        function setupUI() {
+            const levelSelect = document.getElementById('tournament-level');
+            const countryWrap = document.getElementById('country-wrapper');
+            const stateWrap = document.getElementById('state-wrapper');
+            const cityWrap = document.getElementById('city-wrapper');
+
+            const countrySelect = document.getElementById('country-select');
+            const stateSelect = document.getElementById('state-select');
+            const citySelect = document.getElementById('city-select');
+
+            const cManual = document.getElementById('country-manual');
+            const sManual = document.getElementById('state-manual');
+            const ciManual = document.getElementById('city-manual');
+
+            // 1. Level Visibility Logic
+            levelSelect.addEventListener('change', function() {
+                const level = this.value;
+                if (level === 'National') {
+                    stateWrap.classList.add('hidden');
+                    cityWrap.classList.add('hidden');
+                } else if (level === 'State') {
+                    stateWrap.classList.remove('hidden');
+                    cityWrap.classList.add('hidden');
+                } else {
+                    stateWrap.classList.remove('hidden');
+                    cityWrap.classList.remove('hidden');
+                }
+            });
+
+            // 2. Cascading Dropdowns
+            countrySelect.addEventListener('change', function() {
+                const country = this.value;
+                stateSelect.innerHTML = '<option value="">Select State</option>';
+                citySelect.innerHTML = '<option value="">Select City</option>';
+                
+                cManual.classList.add('hidden');
+                sManual.classList.add('hidden');
+                ciManual.classList.add('hidden');
+
+                if (country === 'Other') {
+                    cManual.classList.remove('hidden');
+                    sManual.classList.remove('hidden');
+                    ciManual.classList.remove('hidden');
+                    stateSelect.disabled = true;
+                    citySelect.disabled = true;
+                } else if (country && locationData[country]) {
+                    stateSelect.disabled = false;
+                    Object.keys(locationData[country]).sort().forEach(state => {
+                        const opt = document.createElement('option');
+                        opt.value = state;
+                        opt.textContent = state;
+                        stateSelect.appendChild(opt);
+                    });
+                    stateSelect.innerHTML += '<option value="Other">Other (Manual)</option>';
+                } else {
+                    stateSelect.disabled = true;
+                    citySelect.disabled = true;
+                }
+            });
+
+            stateSelect.addEventListener('change', function() {
+                const country = countrySelect.value;
+                const state = this.value;
+                citySelect.innerHTML = '<option value="">Select City</option>';
+                
+                sManual.classList.add('hidden');
+                ciManual.classList.add('hidden');
+
+                if (state === 'Other') {
+                    sManual.classList.remove('hidden');
+                    ciManual.classList.remove('hidden');
+                    citySelect.disabled = true;
+                } else if (state && locationData[country] && locationData[country][state]) {
+                    citySelect.disabled = false;
+                    locationData[country][state].sort().forEach(city => {
+                        const opt = document.createElement('option');
+                        opt.value = city;
+                        opt.textContent = city;
+                        citySelect.appendChild(opt);
+                    });
+                    citySelect.innerHTML += '<option value="Other">Other (Manual)</option>';
+                } else {
+                    citySelect.disabled = true;
+                }
+            });
+
+            citySelect.addEventListener('change', function() {
+                ciManual.classList.add('hidden');
+                if (this.value === 'Other') ciManual.classList.remove('hidden');
+            });
+        }
+
+        document.getElementById('tournament-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            // Handle manual overrides
+            if (data.country === 'Other') data.country = document.getElementById('country-manual').value;
+            if (data.state === 'Other') data.state = document.getElementById('state-manual').value;
+            if (data.city === 'Other') data.city = document.getElementById('city-manual').value;
+
+            // Handle Level constraints (if hidden, clear data)
+            const level = document.getElementById('tournament-level').value;
+            if (level === 'National') { data.state = ''; data.city = ''; }
+            if (level === 'State') { data.city = ''; }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Finalizing...';
+
+            try {
+                const response = await fetch(`${API_BASE}/tournaments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    document.getElementById('success-modal').classList.remove('hidden');
+                } else {
+                    const err = await response.json();
+                    alert('Error: ' + err.error);
+                    btn.disabled = false;
+                    btn.innerText = 'Register Championship';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Database link failed.');
+                btn.disabled = false;
+                btn.innerText = 'Register Championship';
+            }
+        });
+
+        window.onload = setupUI;
+    </script>
+</body>
+</html>

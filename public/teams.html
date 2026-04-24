@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teams Directory - Kho Kho Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .skeleton { background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .team-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .team-card:hover { transform: translateY(-5px); border-color: #2563eb; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 selection:bg-blue-100 selection:text-blue-700">
+
+    <!-- Header / Navigation -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-600 p-2 rounded-xl shadow-lg shadow-blue-200">
+                        <i class="fa-solid fa-shield-halved text-white"></i>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Kho Kho Pro</span>
+                </div>
+                <nav class="hidden lg:flex space-x-2 h-full">
+                    <a href="index.html" class="inline-flex items-center px-4 pt-1 border-b-2 border-transparent text-sm font-medium text-slate-500 hover:text-blue-600 transition-all">Dashboard</a>
+                    <a href="tournaments.html" class="inline-flex items-center px-4 pt-1 border-b-2 border-transparent text-sm font-medium text-slate-500 hover:text-blue-600 transition-all">Tournaments</a>
+                    <a href="teams.html" class="inline-flex items-center px-4 pt-1 border-b-2 border-blue-600 text-sm font-bold text-blue-600">Teams</a>
+                    <a href="officials.html" class="inline-flex items-center px-4 pt-1 border-b-2 border-transparent text-sm font-medium text-slate-500 hover:text-blue-600 transition-all">Officials</a>
+                </nav>
+                
+                <!-- Coach/Identity Bar -->
+                <div class="flex items-center gap-4 pl-6 border-l border-slate-100">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-bold leading-none text-slate-900">Admin</p>
+                        <p class="text-[10px] text-blue-600 font-black uppercase mt-1 tracking-widest">Official: Scorer</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-blue-50 border-2 border-blue-100 flex items-center justify-center text-blue-600 font-black text-xs shadow-sm">
+                        SN
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <!-- Hero Section -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest mb-3">
+                    <i class="fa-solid fa-users"></i> Units & Clubs
+                </div>
+                <h1 class="text-4xl font-black text-slate-900 tracking-tight">Teams Registry</h1>
+                <p class="text-slate-500 mt-2 text-lg">Manage registered units, team colors, and professional affiliations.</p>
+            </div>
+            <a href="create-team.html" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3.5 rounded-2xl font-bold text-sm flex items-center gap-2 shadow-xl shadow-blue-100 transition-all active:scale-95 group w-fit">
+                <i class="fa-solid fa-plus group-hover:rotate-90 transition-transform"></i> Register Team
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Sidebar Filters -->
+            <aside class="lg:col-span-3 space-y-6">
+                <div class="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm sticky top-24">
+                    <h3 class="font-black mb-6 text-[10px] uppercase tracking-widest text-slate-400 border-b border-slate-50 pb-4">Category Filters</h3>
+                    
+                    <div class="space-y-6">
+                        <!-- Level Filter -->
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">Team Level</label>
+                            <select id="level-filter" onchange="renderTeams()" class="w-full p-3.5 bg-slate-50 border-none rounded-2xl text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/20 transition-all appearance-none cursor-pointer">
+                                <option value="">All Levels</option>
+                                <option value="International">International</option>
+                                <option value="National">National</option>
+                                <option value="State">State</option>
+                                <option value="Intercity">Intercity</option>
+                                <option value="Local">Local</option>
+                            </select>
+                        </div>
+
+                        <!-- Section Filter -->
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">Age Section</label>
+                            <select id="section-filter" onchange="renderTeams()" class="w-full p-3.5 bg-slate-50 border-none rounded-2xl text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/20 transition-all appearance-none cursor-pointer">
+                                <option value="">All Sections</option>
+                                <option value="Senior">Senior</option>
+                                <option value="Junior">Junior</option>
+                                <option value="Sub-Junior">Sub-Junior</option>
+                            </select>
+                        </div>
+
+                        <!-- Gender Filter -->
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">Gender Unit</label>
+                            <select id="gender-filter" onchange="renderTeams()" class="w-full p-3.5 bg-slate-50 border-none rounded-2xl text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/20 transition-all appearance-none cursor-pointer">
+                                <option value="">All Genders</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+
+                        <div class="pt-6 border-t border-slate-50">
+                            <h3 class="font-black mb-4 text-[10px] uppercase tracking-widest text-slate-400">Search Entry</h3>
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" id="search-input" oninput="renderTeams()" placeholder="Search name or code..." class="w-full pl-10 pr-4 py-3 bg-slate-50 border-none rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500/20 transition-all">
+                            </div>
+                            <button onclick="resetFilters()" class="w-full mt-6 py-3 rounded-xl text-[10px] font-black text-slate-400 hover:text-blue-600 transition-all uppercase tracking-widest">
+                                <i class="fa-solid fa-rotate-left mr-2"></i> Reset Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <section class="lg:col-span-9">
+                <div id="teams-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <!-- Skeletons -->
+                    <div class="h-64 bg-white rounded-3xl border border-slate-100 skeleton"></div>
+                    <div class="h-64 bg-white rounded-3xl border border-slate-100 skeleton"></div>
+                    <div class="h-64 bg-white rounded-3xl border border-slate-100 skeleton"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let allTeams = [];
+
+        async function loadTeams() {
+            const grid = document.getElementById('teams-grid');
+            try {
+                const response = await fetch(`${API_BASE}/teams`);
+                allTeams = await response.json();
+                renderTeams();
+            } catch (err) {
+                console.error('Failed to load teams:', err);
+                grid.innerHTML = `<div class="col-span-full p-20 text-center text-red-500 font-bold bg-white rounded-3xl border border-red-100">
+                    <i class="fa-solid fa-triangle-exclamation text-3xl mb-4 block"></i>
+                    Database link failed.
+                </div>`;
+            }
+        }
+
+        function renderTeams() {
+            const grid = document.getElementById('teams-grid');
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const level = document.getElementById('level-filter').value;
+            const section = document.getElementById('section-filter').value;
+            const gender = document.getElementById('gender-filter').value;
+
+            let filtered = allTeams.filter(t => {
+                const matchSearch = t.name.toLowerCase().includes(search) || t.short_name.toLowerCase().includes(search);
+                const matchLevel = level === "" || t.level === level;
+                const matchSection = section === "" || t.section === section;
+                const matchGender = gender === "" || t.gender === gender;
+                return matchSearch && matchLevel && matchSection && matchGender;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-[2.5rem] border border-slate-200 p-20 text-center shadow-sm">
+                        <div class="w-20 h-20 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                            <i class="fa-solid fa-users-slash text-slate-300 text-3xl"></i>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900">No teams found</h3>
+                        <p class="text-slate-400 mt-2 font-medium">Register a new unit or adjust your filters.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(t => `
+                <div class="team-card bg-white border border-slate-100 rounded-[2.5rem] p-8 shadow-sm flex flex-col justify-between cursor-pointer relative overflow-hidden group">
+                    
+                    <div class="absolute top-0 right-0 p-6">
+                        <span class="px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-tighter ${getLevelBadgeClass(t.level)}">
+                            ${t.level || 'Other'}
+                        </span>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="w-16 h-16 rounded-[1.5rem] flex items-center justify-center font-black text-white text-xl shadow-lg group-hover:scale-110 transition-transform" 
+                                 style="background: linear-gradient(135deg, ${t.color_code || '#2563eb'}, ${adjustColor(t.color_code || '#2563eb', -20)})">
+                                ${t.short_name}
+                            </div>
+                            <div>
+                                <span class="text-[9px] font-black uppercase tracking-[0.2em] text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg mb-1 inline-block">Unit ID: #${t.id}</span>
+                                <h3 class="text-xl font-black text-slate-900 leading-tight group-hover:text-blue-600 transition-colors uppercase tracking-tight">${t.name}</h3>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            <span class="px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-slate-100 text-slate-600">${t.section || 'Senior'}</span>
+                            <span class="px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-slate-100 text-slate-600">${t.gender || 'Male'}</span>
+                        </div>
+
+                        <p class="text-slate-500 text-xs font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot text-slate-300"></i>
+                            ${t.city || 'Regional'}, ${t.state || 'Unit'}
+                        </p>
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-50 flex items-center justify-between">
+                        <div class="flex -space-x-2">
+                            ${[1,2,3].map(i => `<div class="w-7 h-7 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[8px] font-bold text-slate-400">P${i}</div>`).join('')}
+                            <div class="w-7 h-7 rounded-full border-2 border-white bg-blue-50 flex items-center justify-center text-[8px] font-black text-blue-600">+9</div>
+                        </div>
+                        <button onclick="window.location.href='team-detail.html?id=${t.id}'" class="text-[10px] font-black text-slate-400 group-hover:text-blue-600 uppercase tracking-widest flex items-center gap-1.5 transition-colors">
+                            View Squad <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getLevelBadgeClass(level) {
+            switch(level) {
+                case 'International': return 'bg-purple-100 text-purple-600';
+                case 'National': return 'bg-blue-100 text-blue-600';
+                case 'State': return 'bg-emerald-100 text-emerald-600';
+                case 'Intercity': return 'bg-orange-100 text-orange-600';
+                case 'Local': return 'bg-slate-100 text-slate-600';
+                default: return 'bg-slate-50 text-slate-400';
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('level-filter').value = '';
+            document.getElementById('section-filter').value = '';
+            document.getElementById('gender-filter').value = '';
+            renderTeams();
+        }
+
+        function adjustColor(col, amt) {
+            var usePound = false;
+            if (col[0] == "#") { col = col.slice(1); usePound = true; }
+            var num = parseInt(col, 16);
+            var r = (num >> 16) + amt;
+            if (r > 255) r = 255; else if (r < 0) r = 0;
+            var b = ((num >> 8) & 0x00FF) + amt;
+            if (b > 255) b = 255; else if (b < 0) b = 0;
+            var g = (num & 0x0000FF) + amt;
+            if (g > 255) g = 255; else if (g < 0) g = 0;
+            return (usePound ? "#" : "") + (g | (b << 8) | (r << 16)).toString(16);
+        }
+
+        window.addEventListener('DOMContentLoaded', loadTeams);
+    </script>
+</body>
+</html>

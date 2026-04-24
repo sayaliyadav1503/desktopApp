@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournaments Directory - Kho Kho Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .skeleton { background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .tournament-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .tournament-card:hover { transform: translateY(-5px); border-color: #2563eb; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 selection:bg-blue-100 selection:text-blue-700">
+
+    <!-- Header / Navigation -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-600 p-2 rounded-xl shadow-lg shadow-blue-200">
+                        <i class="fa-solid fa-shield-halved text-white"></i>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Kho Kho Pro</span>
+                </div>
+                <nav class="hidden lg:flex space-x-2 h-full">
+                    <a href="index.html" class="inline-flex items-center px-4 pt-1 border-b-2 border-transparent text-sm font-medium text-slate-500 hover:text-blue-600 transition-all">Dashboard</a>
+                    <a href="tournaments.html" class="inline-flex items-center px-4 pt-1 border-b-2 border-blue-600 text-sm font-bold text-blue-600">Tournaments</a>
+                    <a href="teams.html" class="inline-flex items-center px-4 pt-1 border-b-2 border-transparent text-sm font-medium text-slate-500 hover:text-blue-600 transition-all">Teams</a>
+                    <a href="officials.html" class="inline-flex items-center px-4 pt-1 border-b-2 border-transparent text-sm font-medium text-slate-500 hover:text-blue-600 transition-all">Officials</a>
+                </nav>
+                <div class="flex items-center gap-4 pl-6 border-l border-slate-100">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-bold leading-none text-slate-900">Admin</p>
+                        <p class="text-[10px] text-blue-600 font-black uppercase mt-1 tracking-widest">Official: Scorer</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-blue-50 border-2 border-blue-100 flex items-center justify-center text-blue-600 font-black text-xs shadow-sm">
+                        SN
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <!-- Hero Section -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest mb-3">
+                    <i class="fa-solid fa-trophy"></i> Championship Directory
+                </div>
+                <h1 class="text-4xl font-black text-slate-900 tracking-tight">Tournaments</h1>
+                <p class="text-slate-500 mt-2 text-lg">Browse and manage championships from International to Local levels.</p>
+            </div>
+            <a href="create-tournament.html" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3.5 rounded-2xl font-bold text-sm flex items-center gap-2 shadow-xl shadow-blue-100 transition-all active:scale-95 group w-fit">
+                <i class="fa-solid fa-plus group-hover:rotate-90 transition-transform"></i> New Tournament
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Sidebar Filters -->
+            <aside class="lg:col-span-3 space-y-6">
+                <div class="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm sticky top-24">
+                    <h3 class="font-black mb-6 text-[10px] uppercase tracking-widest text-slate-400 border-b border-slate-50 pb-4">Tournament Level</h3>
+                    
+                    <div class="flex flex-col gap-2 mb-8" id="level-filters">
+                        <button onclick="filterByLevel('All')" class="level-btn w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition-all bg-blue-50 text-blue-600">All Levels</button>
+                        <button onclick="filterByLevel('International')" class="level-btn w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-500 hover:bg-slate-50">International</button>
+                        <button onclick="filterByLevel('National')" class="level-btn w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-500 hover:bg-slate-50">National</button>
+                        <button onclick="filterByLevel('State')" class="level-btn w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-500 hover:bg-slate-50">State Level</button>
+                        <button onclick="filterByLevel('Intercity')" class="level-btn w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-500 hover:bg-slate-50">Intercity</button>
+                        <button onclick="filterByLevel('Local')" class="level-btn w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-500 hover:bg-slate-50">Local / Club</button>
+                    </div>
+
+                    <h3 class="font-black mb-4 text-[10px] uppercase tracking-widest text-slate-400">Match Status</h3>
+                    <div class="flex flex-col gap-2 mb-8">
+                        <label class="flex items-center gap-3 px-4 py-2 hover:bg-slate-50 rounded-xl cursor-pointer transition-colors group">
+                            <input type="checkbox" value="Live" checked onchange="renderTournaments()" class="w-4 h-4 rounded border-slate-200 text-blue-600 focus:ring-blue-500/20">
+                            <span class="text-xs font-bold text-slate-600 group-hover:text-blue-600">Live Championships</span>
+                        </label>
+                        <label class="flex items-center gap-3 px-4 py-2 hover:bg-slate-50 rounded-xl cursor-pointer transition-colors group">
+                            <input type="checkbox" value="Scheduled" checked onchange="renderTournaments()" class="w-4 h-4 rounded border-slate-200 text-blue-600 focus:ring-blue-500/20">
+                            <span class="text-xs font-bold text-slate-600 group-hover:text-blue-600">Scheduled</span>
+                        </label>
+                        <label class="flex items-center gap-3 px-4 py-2 hover:bg-slate-50 rounded-xl cursor-pointer transition-colors group">
+                            <input type="checkbox" value="Completed" onchange="renderTournaments()" class="w-4 h-4 rounded border-slate-200 text-blue-600 focus:ring-blue-500/20">
+                            <span class="text-xs font-bold text-slate-600 group-hover:text-blue-600">Completed</span>
+                        </label>
+                    </div>
+
+                    <div class="mt-4 pt-6 border-t border-slate-50">
+                        <h3 class="font-black mb-4 text-[10px] uppercase tracking-widest text-slate-400">Search Entry</h3>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="search-input" oninput="renderTournaments()" placeholder="Search name..." class="w-full pl-10 pr-4 py-3 bg-slate-50 border-none rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500/20 transition-all">
+                        </div>
+                        <button onclick="resetFilters()" class="w-full mt-4 py-3 rounded-xl text-[10px] font-black text-slate-400 hover:text-blue-600 transition-all uppercase tracking-widest">
+                            <i class="fa-solid fa-rotate-left mr-2"></i> Reset Filters
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <section class="lg:col-span-9">
+                <div id="tournament-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Skeletons -->
+                    <div class="h-64 bg-white rounded-3xl border border-slate-100 skeleton"></div>
+                    <div class="h-64 bg-white rounded-3xl border border-slate-100 skeleton"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let allTournaments = [];
+        let activeLevel = 'All';
+
+        async function loadTournaments() {
+            const grid = document.getElementById('tournament-grid');
+            try {
+                const response = await fetch(`${API_BASE}/tournaments`);
+                allTournaments = await response.json();
+                renderTournaments();
+            } catch (err) {
+                console.error('Failed to load tournaments:', err);
+                grid.innerHTML = `<div class="col-span-full p-20 text-center text-red-500 font-bold bg-white rounded-3xl border border-red-100">
+                    <i class="fa-solid fa-circle-exclamation text-3xl mb-4 block"></i>
+                    Connection to database server failed.
+                </div>`;
+            }
+        }
+
+        function renderTournaments() {
+            const grid = document.getElementById('tournament-grid');
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const checkedStatuses = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+
+            let filtered = allTournaments;
+            
+            // Level Filter
+            if (activeLevel !== 'All') {
+                filtered = filtered.filter(t => t.level === activeLevel);
+            }
+
+            // Status Filter
+            if (checkedStatuses.length > 0) {
+                filtered = filtered.filter(t => checkedStatuses.includes(t.status));
+            } else {
+                // If nothing is checked, show nothing or everything? Professional standard is usually show nothing if no category selected.
+                filtered = [];
+            }
+
+            // Search Filter
+            if (search) {
+                filtered = filtered.filter(t => t.name.toLowerCase().includes(search));
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-[2rem] border border-slate-200 p-20 text-center shadow-sm">
+                        <div class="w-20 h-20 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                            <i class="fa-solid fa-trophy text-slate-300 text-3xl"></i>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900">No tournaments found</h3>
+                        <p class="text-slate-400 mt-2 font-medium">Try changing the category or search criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(t => `
+                <div class="tournament-card bg-white border border-slate-100 rounded-[2.5rem] p-8 shadow-sm flex flex-col justify-between cursor-pointer relative overflow-hidden group" 
+                     onclick="window.location.href='match-selection.html?tournamentId=${t.id}'">
+                    
+                    <div class="absolute top-0 right-0 p-6">
+                        <span class="px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${getLevelBadge(t.level)}">
+                            ${t.level || 'Unranked'}
+                        </span>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-black text-xs">
+                                #${t.id}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full ${getStatusDot(t.status)}"></span>
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">${t.status}</span>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-2xl font-black text-slate-900 leading-tight mb-2 group-hover:text-blue-600 transition-colors">${t.name}</h3>
+                        <p class="text-slate-500 text-sm font-medium flex items-center gap-2 mb-6">
+                            <i class="fa-solid fa-location-dot text-blue-500"></i>
+                            ${t.venue || t.city || 'Location TBA'}, ${t.state || ''}
+                        </p>
+                    </div>
+
+                    <div class="pt-6 border-t border-slate-50">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div>
+                                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Start Date</p>
+                                    <p class="text-xs font-extrabold text-slate-700">${new Date(t.start_date).toLocaleDateString('en-GB', {day:'2-digit', month:'short'})}</p>
+                                </div>
+                                <div class="w-px h-6 bg-slate-100"></div>
+                                <div>
+                                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Section</p>
+                                    <p class="text-xs font-extrabold text-slate-700">${t.section || 'Open'}</p>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300 group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterByLevel(level) {
+            activeLevel = level;
+            const btns = document.querySelectorAll('.level-btn');
+            btns.forEach(btn => {
+                btn.classList.remove('bg-blue-50', 'text-blue-600');
+                btn.classList.add('text-slate-500', 'hover:bg-slate-50');
+                if (btn.innerText.includes(level) || (level === 'All' && btn.innerText === 'All Levels')) {
+                    btn.classList.add('bg-blue-50', 'text-blue-600');
+                    btn.classList.remove('text-slate-500', 'hover:bg-slate-50');
+                }
+            });
+            renderTournaments();
+        }
+
+        function resetFilters() {
+            activeLevel = 'All';
+            document.getElementById('search-input').value = '';
+            document.querySelectorAll('input[type="checkbox"]').forEach((cb, idx) => cb.checked = idx < 2);
+            const btns = document.querySelectorAll('.level-btn');
+            btns.forEach((btn, idx) => {
+                if (idx === 0) {
+                    btn.classList.add('bg-blue-50', 'text-blue-600');
+                    btn.classList.remove('text-slate-500');
+                } else {
+                    btn.classList.remove('bg-blue-50', 'text-blue-600');
+                    btn.classList.add('text-slate-500');
+                }
+            });
+            renderTournaments();
+        }
+
+        function getLevelBadge(level) {
+            switch(level) {
+                case 'International': return 'bg-purple-100 text-purple-700';
+                case 'National': return 'bg-blue-100 text-blue-700';
+                case 'State': return 'bg-emerald-100 text-emerald-700';
+                case 'Intercity': return 'bg-orange-100 text-orange-700';
+                default: return 'bg-slate-100 text-slate-700';
+            }
+        }
+
+        function getStatusDot(status) {
+            if (status === 'Live') return 'bg-green-500 animate-pulse';
+            if (status === 'Completed') return 'bg-slate-300';
+            return 'bg-blue-400';
+        }
+
+        window.addEventListener('DOMContentLoaded', loadTournaments);
+    </script>
+</body>
+</html>

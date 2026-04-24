@@ -1,0 +1,291 @@
+/* Kho-Kho Pro Scorer's View - Professional Stylesheet
+Optimized for: Viewport-Relative Scaling (vh/vw/%), Light/Dark modes, and Offline performance.
+*/
+
+:root {
+/* Default Dark Mode (Slate/Navy Palette) */
+--bg-main: #020617;
+--bg-panel: #0f172a;
+--bg-section: #1e293b;
+--text-main: #f8fafc;
+--text-muted: #94a3b8;
+--border: #1e293b;
+--accent: #3b82f6;
+--accent-hover: #2563eb;
+--shadow-color: rgba(0, 0, 0, 0.6);
+
+/* Functional Colors */
+--ground-green: #15803d;
+--team-a: #f43f5e;
+--team-a-light: #fb7185;
+--team-b: #6366f1;
+--team-b-light: #818cf8;
+--warning: #fbbf24;
+--danger: #e11d48;
+
+/* System Font Stacks */
+--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+--font-mono: 'JetBrains Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+
+}
+
+/* Refined Light Mode Theme */
+body.light-mode {
+--bg-main: #f8fafc;
+--bg-panel: #ffffff;
+--bg-section: #f1f5f9;
+--text-main: #0f172a;
+--text-muted: #475569;
+--border: #e2e8f0;
+--accent: #2563eb;
+--accent-hover: #1d4ed8;
+--shadow-color: rgba(0, 0, 0, 0.05);
+
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
+
+body {
+font-family: var(--font-sans);
+background-color: var(--bg-main);
+color: var(--text-main);
+margin: 0;
+padding: 0;
+transition: background-color 0.3s ease, color 0.3s ease;
+user-select: none;
+overflow: hidden;
+height: 100vh;
+width: 100vw;
+display: flex;
+flex-direction: column;
+/* Scalable base font size */
+font-size: clamp(11px, 0.9vw, 15px);
+}
+
+header {
+/* FIXED: Changed fixed height to fit-content to adapt to button scaling */
+min-height: 80px;
+height: auto;
+padding: 1vh 2vw;
+background-color: var(--bg-panel);
+border-bottom: 1px solid var(--border);
+display: flex;
+align-items: center;
+justify-content: space-between;
+z-index: 50;
+flex-shrink: 0;
+}
+
+/* Header Text Scaling */
+header span.uppercase {
+font-size: clamp(7px, 0.6vw, 10px) !important;
+}
+
+main {
+flex: 1;
+display: flex;
+overflow: hidden;
+}
+
+.font-mono {
+font-family: var(--font-mono);
+}
+
+/* --- INTERACTIVE GROUND --- */
+#ground-container {
+flex: 1;
+padding: 2vh 2vw;
+background-color: var(--bg-main);
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+
+.ground-surface {
+flex: 1;
+width: 100%;
+background-color: var(--ground-green) !important; /* Force original green */
+background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+background-size: 2vh 2vh;
+position: relative;
+border: 0.6vh solid rgba(255, 255, 255, 0.4);
+box-shadow: inset 0 0 5vh rgba(0, 0, 0, 0.3);
+border-radius: 1.5rem;
+}
+
+/* Field Lock Overlay */
+#field-lock {
+background-color: rgba(0, 0, 0, 0.6);
+backdrop-filter: blur(3px);
+z-index: 40;
+}
+
+/* --- SCROLLBARS --- */
+.custom-scrollbar::-webkit-scrollbar { width: 0.4vw; height: 0.4vw; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb {
+background: var(--border);
+border-radius: 1vh;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* --- SIDEBAR & MODAL OVERLAYS --- */
+#sidebar-main {
+width: 28vw;
+min-width: 320px;
+max-width: 500px;
+background-color: var(--bg-panel);
+border-left: 1px solid var(--border);
+display: flex;
+flex-direction: column;
+flex-shrink: 0;
+z-index: 30;
+box-shadow: -1vh 0 3vh var(--shadow-color);
+}
+
+/* FIXED: Ensure list takes remaining space but doesn't overflow other sections */
+#runners-list {
+flex: 1;
+min-height: 0;
+overflow-y: auto;
+}
+
+/* Responsive Runner Cards */
+#runners-list .p-3 {
+padding: clamp(0.3rem, 0.8vh, 1rem) !important;
+}
+
+#runners-list .w-10, #runners-list .h-10 {
+width: clamp(1.6rem, 4vh, 2.5rem);
+height: clamp(1.6rem, 4vh, 2.5rem);
+}
+
+/* FIXED: Sidebar Modals should not take whole screen on desktop */
+.sidebar-overlay {
+
+width: 28vw;
+min-width: 320px;
+max-width: 500px;
+height: 100%;
+position: fixed;
+right: 0;
+top: 0;
+display: flex;
+flex-direction: column;
+background: var(--bg-panel);
+border-left: 1px solid var(--border);
+z-index: 100;
+box-shadow: -20px 0 50px rgba(0,0,0,0.5);
+}
+
+/* --- FLUID OVERLAYS & MODALS --- */
+.fixed.inset-0 {
+display: flex;
+align-items: center;
+justify-content: center;
+padding: clamp(10px, 2vh, 40px);
+overflow-y: auto;
+}
+
+.fixed.inset-0 > div {
+max-height: 95vh;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+width: 100%;
+/* Ensure internal content scales font sizes */
+font-size: clamp(9px, 0.8vw, 13px);
+}
+
+.fixed.inset-0 .p-8,
+.fixed.inset-0 .p-10,
+.fixed.inset-0 .space-y-6,
+#action-log {
+overflow-y: auto;
+flex: 1;
+scrollbar-width: thin;
+}
+
+/* Scaling buttons */
+button {
+font-size: clamp(8px, 0.75vw, 13px) !important;
+padding: clamp(0.3rem, 0.8vh, 0.8rem) clamp(0.5rem, 0.8vw, 1.2rem) !important;
+}
+
+/* --- INTERACTION EFFECTS --- */
+@keyframes click-ripple {
+0% { transform: scale(0.1); opacity: 0.8; }
+100% { transform: scale(4); opacity: 0; }
+}
+
+.ripple {
+position: absolute; width: 2vh; height: 2vh;
+background: rgba(255, 255, 255, 0.4);
+border-radius: 50%; pointer-events: none;
+animation: click-ripple 0.4s ease-out;
+}
+
+/* --- RESPONSIVE ADAPTATIONS --- */
+@media (max-width: 1024px) {
+body { overflow-y: auto; height: auto; }
+main { flex-direction: column; height: auto; }
+
+header { 
+    height: auto; 
+    padding: 2vh; 
+    flex-direction: column; 
+    align-items: stretch;
+    gap: 1.5vh;
+}
+
+header > div { justify-content: space-between; width: 100%; }
+
+#sidebar-main { 
+    width: 100%; 
+    max-width: 100%;
+    border-left: none; 
+    border-top: 1px solid var(--border); 
+    height: auto;
+}
+
+.sidebar-overlay { 
+    width: 100%; 
+    max-width: 100%;
+    height: 90vh; 
+    top: 10vh;
+    border-radius: 1.5rem 1.5rem 0 0;
+    box-shadow: 0 -1vh 4vh rgba(0,0,0,0.5);
+}
+
+
+}
+
+@media (max-width: 640px) {
+.ground-surface {
+height: 40vh;
+min-height: 250px;
+border-width: 3px;
+}
+
+.text-4xl { font-size: clamp(22px, 4.5vh, 40px); }
+.text-3xl { font-size: clamp(16px, 3.5vh, 28px); }
+
+button { 
+    min-height: 36px;
+    padding: 0.4rem 0.8rem !important;
+}
+
+
+}
+
+/* Handle short viewports (decreased height) */
+@media (max-height: 650px) {
+header { min-height: 60px; padding: 0.5vh 2vw; }
+#active-runners-section { padding: 0.5rem !important; }
+#batch-editor { margin-bottom: 0.5rem !important; }
+#runners-list .p-3 { padding: 0.2rem 0.5rem !important; }
+.ground-surface { border-width: 0.3vh; }
+}
+
+.hidden { display: none !important; }

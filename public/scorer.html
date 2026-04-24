@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kho-Kho Pro Scorer's View</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+
+   <link rel="stylesheet" href="scorer.css">
+</head>
+
+<body class="h-screen flex flex-col">
+
+    <!-- Header Section -->
+ <header class="h-24 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-6 shrink-0 z-40 shadow-xl">
+    <div class="flex items-center gap-6">
+        <div class="flex flex-col">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-none mb-1">Turn Clock (/9:00)</span>
+            <span id="match-clock" class="text-3xl font-mono font-bold text-amber-400 leading-none">00:00</span>
+        </div>
+        <div class="h-10 w-px bg-slate-800"></div>
+        <div class="flex flex-col">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-none mb-1">Match Total</span>
+            <span id="total-clock" class="text-xl font-mono font-bold text-slate-400 leading-none">00:00</span>
+        </div>
+        <div class="h-10 w-px bg-slate-800"></div>
+       
+        <div class="h-10 w-px bg-slate-800"></div>
+        <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+                <span id="turn-display" class="text-xl font-black text-white uppercase">Turn 1/4</span>
+                <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-600"></span>
+            </div>
+            <span id="role-hint" class="text-[9px] font-bold text-blue-400 uppercase tracking-widest">Ready</span>
+        </div>
+    </div>
+    <button onclick="toggleTeams()" class="bg-purple-600 text-white px-3 py-2 rounded-xl text-[10px] font-black uppercase flex items-center gap-2 hover:bg-purple-500 transition-all">
+        <i data-lucide="shuffle" class="w-3 h-3"></i> Switch Roles
+    </button>
+    <div class="flex items-center gap-4">
+        <div class="flex items-center gap-4 bg-black/40 p-3 rounded-2xl border border-slate-800 shadow-inner min-w-[180px]">
+            <div class="text-right flex-1">
+                <div id="ui-team-a-name" class="text-[10px] font-bold text-rose-500 uppercase mb-1 leading-tight">Team A</div>
+                <div id="role-a" class="text-[8px] font-bold text-slate-500 uppercase">Attacking</div>
+                <div id="t-scores-a" class="flex gap-1 justify-end"></div>
+            </div>
+            <div class="text-center">
+                <div id="score-a" class="text-4xl font-black text-white leading-none">0</div>
+                <div class="text-[9px] text-slate-500 font-bold mt-1 uppercase leading-none">Fouls: <span id="foul-a" class="text-rose-500">0</span></div>
+            </div>
+        </div>
+        <div class="text-xl font-bold text-slate-700 italic">VS</div>
+        <div class="flex items-center gap-4 bg-black/40 p-3 rounded-2xl border border-slate-800 shadow-inner min-w-[180px]">
+            <div class="text-center">
+                <div id="score-b" class="text-4xl font-black text-white leading-none">0</div>
+                <div class="text-[9px] text-slate-500 font-bold mt-1 uppercase leading-none">Fouls: <span id="foul-b" class="text-indigo-500">0</span></div>
+            </div>
+            <div class="text-left flex-1">
+                <div id="ui-team-b-name" class="text-[10px] font-bold text-indigo-500 uppercase mb-1 leading-tight">Team B</div>
+                <div id="role-b" class="text-[8px] font-bold text-slate-500 uppercase">Defending</div>
+                <div id="t-scores-b" class="flex gap-1 justify-start"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+        <button id="btn-toggle" onclick="eToggle()" class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all active:scale-95">
+            <i data-lucide="play" class="w-4 h-4 fill-current"></i> START
+        </button>
+        <button onclick="requestControlAction('RESET_TURN')" class="bg-amber-600 text-white px-3 py-2 rounded-xl text-[10px] font-black uppercase">Reset Turn</button>
+        <button onclick="requestControlAction('END_TURN')" class="bg-blue-600 text-white px-3 py-2 rounded-xl text-[10px] font-black uppercase">End Turn</button>
+        <button onclick="requestControlAction('RESET_MATCH')" class="bg-red-600 text-white px-3 py-2 rounded-xl text-[10px] font-black uppercase">Reset Match</button>
+        <button onclick="requestControlAction('END_MATCH')" class="bg-indigo-600 text-white px-3 py-2 rounded-xl text-[10px] font-black uppercase">End Match</button>
+        <button onclick="downloadCSV()" class="bg-slate-800 text-slate-300 p-2.5 rounded-xl border border-slate-700 hover:bg-slate-700">
+            <i data-lucide="download" class="w-5 h-5"></i>
+        </button>
+    </div>
+</header>
+    <main class="flex-1 flex overflow-hidden">
+        <!-- Interactive Ground -->
+        <div class="flex-1 relative bg-slate-950 p-6 flex flex-col overflow-hidden">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex gap-2">
+                    <button onclick="toggleTheme()" class="bg-slate-800 text-white px-3 py-2 rounded-xl text-[10px] font-black flex items-center gap-2">
+                        <i data-lucide="moon" class="w-3 h-3"></i> Theme
+                    </button>
+                    <button onclick="showLeaderboard()" class="bg-amber-600 text-white px-3 py-2 rounded-xl text-[10px] font-black flex items-center gap-2 shadow-lg">
+                        <i data-lucide="trophy" class="w-3 h-3"></i> Leaderboard
+                    </button>
+                </div>
+                <div class="flex gap-2">
+                    <button id="btn-heatmap" onclick="toggleHeatmap()" class="px-4 py-1.5 rounded-full text-[10px] font-bold border border-slate-700 bg-slate-900 text-slate-400 hover:border-amber-500 transition-all uppercase tracking-widest">Heatmap: Off</button>
+                    <button onclick="toggleDirs()" class="px-4 py-1.5 rounded-full text-[10px] font-bold border border-slate-700 bg-slate-900 text-blue-400 hover:border-blue-500 transition-all uppercase tracking-widest flex items-center gap-2">
+                        <i data-lucide="repeat" class="w-3 h-3"></i> Toggle Directions
+                    </button>
+                </div>
+                <div id="footer-msg" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Ready to Score</div>
+            </div>
+
+            <div id="ground-container" class="relative flex-1 ground-surface rounded-lg shadow-2xl border-[8px] border-white/10 cursor-crosshair overflow-hidden group">
+                <div class="absolute inset-4 border-2 border-white/20"></div>
+                <div class="absolute top-1/2 left-[10%] right-[10%] h-1 bg-white/30 -translate-y-1/2"></div>
+                <div id="chasers-layer" class="absolute inset-0 flex justify-evenly items-center px-[12%]"></div>
+                <div id="heatmap-layer" class="absolute inset-0 pointer-events-none hidden z-30"></div>
+                <div id="field-lock" class="absolute inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center z-40 transition-opacity">
+                    <div id="lock-label" class="bg-slate-900/90 px-8 py-3 rounded-full border border-white/10 text-xs font-black tracking-widest uppercase italic tracking-widest">Field Locked</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar-main" class="w-96 bg-slate-900 border-l border-slate-800 flex flex-col shrink-0 relative z-30 shadow-2xl">
+            <div class="flex-1 flex flex-col min-h-0 bg-black/10">
+                <div class="px-5 py-2 border-b border-slate-800 flex items-center justify-between bg-slate-900/30 shrink-0">
+                    <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Active Runners</h3>
+                </div>
+                <div id="runners-list" class="p-4 space-y-2 overflow-y-auto custom-scrollbar"></div>
+            </div>
+            
+            <!-- Sidebar Management Sections -->
+            <div id="active-runners-section" class="p-4 border-t border-slate-800 bg-slate-900/50 shrink-0">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-[11px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                        <i data-lucide="users" class="w-4 h-4 text-blue-400"></i> Batch Management
+                    </h3>
+                    <div class="flex gap-1">
+                        <button onclick="openBatchManager()" class="text-[9px] bg-slate-800 hover:bg-slate-700 text-amber-400 px-2 py-1 rounded font-bold border border-slate-700 uppercase">Queue</button>
+                        <button onclick="openSubstitution()" class="text-[9px] bg-slate-800 hover:bg-slate-700 text-blue-400 px-2 py-1 rounded font-bold border border-slate-700 uppercase">Subs</button>
+                    </div>
+                </div>
+
+                <div id="batch-editor" class="mb-4">
+                    <span class="text-[8px] font-black text-slate-600 uppercase mb-2 block tracking-widest">Active Batch (Pos 1, 2, 3)</span>
+                    <div id="active-batch-edit-grid" class="grid grid-cols-3 gap-2"></div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800">
+                    <h4 class="text-[9px] font-black text-slate-600 uppercase mb-2 tracking-widest">Upcoming Queues</h4>
+                    <div id="queue-preview" class="space-y-1"></div>
+                </div>
+            </div>
+
+            <!-- Footer Buttons -->
+            <div class="p-4 bg-slate-900 border-t border-slate-800 shrink-0 space-y-2">
+                <button onclick="openFoulModal()" class="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black rounded-xl uppercase transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i> Record Foul
+                </button>
+                <button onclick="toggleHistory()" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-black rounded-xl uppercase transition-all border border-slate-700 flex items-center justify-center gap-2">
+                    <i data-lucide="history" class="w-4 h-4"></i> History Log
+                </button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Sidebar Overlays -->
+    <div id="batch-manager-modal" class="sidebar-overlay hidden">
+        <div class="fixed inset-0 bg-black/60 z-[100] flex items-center justify-end">
+            <div class="w-96 h-full bg-slate-900 flex flex-col">
+                <div class="bg-amber-600 px-5 py-4 flex justify-between items-center shadow-lg">
+                    <h2 class="text-white font-black text-xs uppercase tracking-widest">Queue Config</h2>
+                    <button onclick="closeBatchManager()" class="text-white/60 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="flex-1 overflow-y-auto p-5 custom-scrollbar space-y-6">
+                    <div>
+                        <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 leading-none">1. Select Target Slot (Edit Next 3)</h4>
+                        <div class="space-y-2">
+                            <div class="bg-slate-800 p-2 rounded border border-slate-700">
+                                <span class="text-[8px] font-black text-slate-500 uppercase mb-1 block">Batch 2</span>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <button id="slot-0" onclick="focusSlot(0)" class="h-9 border border-slate-700 rounded text-[9px] font-bold text-slate-400">Pos 1</button>
+                                    <button id="slot-1" onclick="focusSlot(1)" class="h-9 border border-slate-700 rounded text-[9px] font-bold text-slate-400">Pos 2</button>
+                                    <button id="slot-2" onclick="focusSlot(2)" class="h-9 border border-slate-700 rounded text-[9px] font-bold text-slate-400">Pos 3</button>
+                                </div>
+                            </div>
+                            <div class="bg-slate-800 p-2 rounded border border-slate-700">
+                                <span class="text-[8px] font-black text-slate-500 uppercase mb-1 block">Batch 3</span>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <button id="slot-3" onclick="focusSlot(3)" class="h-9 border border-slate-700 rounded text-[9px] font-bold text-slate-400">Pos 1</button>
+                                    <button id="slot-4" onclick="focusSlot(4)" class="h-9 border border-slate-700 rounded text-[9px] font-bold text-slate-400">Pos 2</button>
+                                    <button id="slot-5" onclick="focusSlot(5)" class="h-9 border border-slate-700 rounded text-[9px] font-bold text-slate-400">Pos 3</button>
+                                </div>
+                            </div>
+                            <div class="bg-slate-800 p-2 rounded border border-slate-700">
+                                <span class="text-[8px] font-black text-slate-500 uppercase mb-1 block">Batch 4</span>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <button id="slot-6" onclick="focusSlot(6)" class="h-9 border border-slate-700 rounded text-[9px] font-bold text-slate-400">Pos 1</button>
+                                    <button id="slot-7" onclick="focusSlot(7)" class="h-9 border border-slate-700 rounded text-[9px] font-bold text-slate-400">Pos 2</button>
+                                    <button id="slot-8" onclick="focusSlot(8)" class="h-9 border border-slate-700 rounded text-[9px] font-bold text-slate-400">Pos 3</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div><h4 id="batch-roster-title" class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 uppercase">2. Assign From Squad</h4><div id="batch-roster-grid" class="grid grid-cols-3 gap-1"></div></div>
+                </div>
+                <div class="p-4 bg-slate-900 border-t border-slate-800"><button onclick="closeBatchManager()" class="w-full py-3 bg-amber-600 text-white font-black rounded-lg uppercase text-[10px] shadow-lg">Save Queue</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="sub-modal" class="sidebar-overlay hidden">
+        <div class="fixed inset-0 bg-black/60 z-[110] flex items-center justify-end">
+            <div class="w-96 h-full bg-slate-900 flex flex-col">
+                <div class="bg-blue-700 px-5 py-4 flex justify-between items-center shadow-lg shrink-0">
+                    <h2 class="text-white font-black text-xs uppercase tracking-widest leading-none">Substitution</h2>
+                    <button onclick="closeSubModal()" class="text-white/60 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="flex-1 overflow-y-auto p-5 custom-scrollbar space-y-8">
+                    <div id="sub-active-selection" class="hidden bg-blue-900/30 p-4 rounded-xl border border-blue-800/50 mb-2">
+                        <h3 class="text-[10px] font-black text-blue-400 uppercase mb-3 tracking-widest uppercase">Swap In:</h3>
+                        <div id="bench-select-grid" class="grid grid-cols-3 gap-1.5"></div>
+                    </div>
+                    <div class="space-y-8">
+                        <div><h4 id="sub-a-title" class="text-[10px] font-black text-rose-500 uppercase border-b border-rose-900/50 pb-2 mb-3">Team A</h4><div id="sub-grid-a" class="grid grid-cols-3 gap-1"></div></div>
+                        <div><h4 id="sub-b-title" class="text-[10px] font-black text-indigo-500 uppercase border-b border-indigo-900/50 pb-2 mb-3">Team B</h4><div id="sub-grid-b" class="grid grid-cols-3 gap-1"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="foul-modal" class="sidebar-overlay hidden">
+        <div class="fixed inset-0 bg-black/60 z-[120] flex items-center justify-end">
+            <div class="w-96 h-full bg-slate-900 flex flex-col">
+                <div class="bg-rose-700 px-5 py-4 flex justify-between items-center shadow-lg shrink-0">
+                    <h2 class="text-white font-black text-xs uppercase tracking-widest leading-none">Official Foul Entry</h2>
+                    <button onclick="closeFoulModal()" class="text-white/60"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="flex-1 overflow-y-auto p-5 custom-scrollbar space-y-6">
+                    <div>
+                        <h4 class="text-[10px] font-black text-slate-500 uppercase mb-3 leading-none tracking-widest">1. Pick Team & Player</h4>
+                        <div class="grid grid-cols-2 gap-2 mb-4">
+                            <button id="foul-team-a-btn" onclick="selectFoulTeam('A')" class="py-2 border border-rose-800 text-rose-500 text-[10px] font-black rounded-lg">Team A</button>
+                            <button id="foul-team-b-btn" onclick="selectFoulTeam('B')" class="py-2 border border-indigo-800 text-indigo-500 text-[10px] font-black rounded-lg">Team B</button>
+                        </div>
+                        <div id="foul-player-grid" class="grid grid-cols-4 gap-1"></div>
+                    </div>
+                    <div>
+                        <h4 class="text-[10px] font-black text-slate-500 uppercase mb-3 tracking-widest leading-none">2. Foul Type</h4>
+                        <div id="foul-type-grid" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+                </div>
+                <div class="p-4 border-t border-slate-800"><button onclick="submitFoul()" class="w-full py-3 bg-rose-600 text-white font-black rounded-lg uppercase text-[10px] shadow-lg">Commit Record</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Panel -->
+    <div id="history-container" class="fixed inset-y-0 right-0 w-80 bg-slate-900 border-l border-slate-800 shadow-2xl z-[200] transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-4 bg-slate-800 flex justify-between items-center">
+            <h3 class="text-white font-black text-xs uppercase tracking-widest">Match History</h3>
+            <button onclick="toggleHistory()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div id="action-log" class="flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar"></div>
+    </div>
+
+    <div id="justification-modal" class="fixed inset-0 z-[150] bg-black/95 backdrop-blur-xl hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden p-8">
+            <h2 id="just-title" class="text-white font-black uppercase tracking-widest mb-2 text-center leading-none text-xs">Confirm Control Event</h2>
+            <textarea id="just-input" class="w-full h-32 bg-slate-800 border border-slate-700 rounded-2xl p-4 text-white font-bold outline-none focus:border-amber-500 mb-6 text-sm" placeholder="Provide justification..."></textarea>
+            <div class="flex gap-4">
+                <button onclick="cancelControlAction()" class="flex-1 py-4 bg-slate-800 text-slate-400 font-bold rounded-2xl uppercase text-[10px]">Cancel</button>
+                <button onclick="confirmControlAction()" class="flex-1 py-4 bg-amber-600 text-white font-black rounded-2xl uppercase text-[10px]">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tag-modal" class="fixed inset-0 z-[140] bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in duration-200">
+            <div class="bg-red-700 px-8 py-5 flex justify-between items-center shadow-lg"><h2 class="text-white font-black uppercase tracking-widest leading-none">Record Tag Point</h2><button onclick="closeTagModal()" class="text-white/60"><i data-lucide="x" class="w-6 h-6"></i></button></div>
+            <div class="p-8">
+                <div class="grid grid-cols-2 gap-8 mb-8">
+                    <div><label class="text-[10px] font-black text-slate-500 uppercase block mb-3 leading-none">1. Chaser Responsible</label><div id="chaser-select-grid" class="grid grid-cols-4 gap-1.5 text-xs font-bold"></div></div>
+                    <div><label class="text-[10px] font-black text-slate-500 uppercase block mb-3 leading-none">2. Runner Tagged</label><div id="runner-select-grid" class="grid grid-cols-1 gap-2 text-xs"></div></div>
+                </div>
+                <label class="text-[10px] font-black text-slate-500 uppercase block mb-3 leading-none tracking-widest">3. Tag Method</label>
+                <div id="method-select-grid" class="grid grid-cols-2 gap-2 mb-8"></div>
+                <button onclick="submitTag()" class="w-full py-5 bg-green-600 text-white font-black rounded-2xl uppercase shadow-xl hover:bg-green-500 transition-all active:scale-95 text-xs tracking-widest">Confirm Result</button>
+            </div>
+        </div>
+    </div>
+
+<script src="scorer.js"></script>
+</body>
+</html>

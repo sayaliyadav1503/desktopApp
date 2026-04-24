@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournament Hub - Kho Kho Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tab-active { border-color: #2563eb; color: #2563eb; background-color: #eff6ff; }
+        .tab-inactive { border-color: transparent; color: #64748b; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-2">
+                    <nav class="flex text-[10px] font-bold text-slate-400 gap-2 items-center uppercase tracking-widest">
+                        <a href="index.html" class="hover:text-blue-600 transition-colors">Dashboard</a>
+                        <i class="fa-solid fa-chevron-right text-[7px]"></i>
+                        <span class="text-slate-900" id="nav-tournament-name">Tournament Hub</span>
+                    </nav>
+                </div>
+                <button onclick="window.location.href='index.html'" class="text-slate-400 hover:text-slate-600 transition-colors">
+                    <i class="fa-solid fa-house text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" id="main-content">
+        <!-- Hero Section -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm mb-8 relative overflow-hidden">
+            <div id="hero-strip" class="absolute top-0 left-0 w-2 h-full bg-slate-300"></div>
+            
+            <div class="flex flex-col lg:flex-row justify-between items-start gap-8">
+                <div class="space-y-4 flex-1">
+                    <div class="flex items-center gap-3">
+                        <h1 class="text-4xl font-black text-slate-900 tracking-tight" id="header-name">Loading...</h1>
+                        <span id="badge-status" class="bg-slate-100 text-slate-500 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">Status</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-y-2 gap-x-6 text-sm font-medium text-slate-500">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-location-dot text-blue-500"></i> <span id="display-location">...</span></span>
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-calendar text-blue-500"></i> <span id="display-dates">...</span></span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 pt-6">
+                        <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Section</p><p class="font-bold text-slate-900" id="display-section">-</p></div>
+                        <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Gender</p><p class="font-bold text-slate-900" id="display-gender">-</p></div>
+                        <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Format</p><p class="font-bold text-slate-900" id="display-format">-</p></div>
+                        <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Turn Time</p><p class="font-bold text-slate-900" id="display-time">-</p></div>
+                    </div>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-xl shadow-blue-100">Manage Rules</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Management Tabs -->
+        <div class="flex flex-col space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <nav class="flex p-1.5 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-x-auto whitespace-nowrap">
+                    <button onclick="switchTab('matches')" id="tab-matches" class="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all tab-active flex items-center gap-2">
+                        Matches <span id="count-matches" class="bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded text-[9px]">0</span>
+                    </button>
+                    <button onclick="switchTab('teams')" id="tab-teams" class="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all tab-inactive flex items-center gap-2">
+                        Teams <span id="count-teams" class="bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded text-[9px]">0</span>
+                    </button>
+                    <button onclick="switchTab('officials')" id="tab-officials" class="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all tab-inactive flex items-center gap-2">
+                        Officials <span id="count-officials" class="bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded text-[9px]">0</span>
+                    </button>
+                </nav>
+                <div id="tab-actions"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden min-h-[400px]">
+                <div class="p-4 border-b border-slate-100 flex items-center gap-4 bg-white">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-300"></i>
+                        <input type="text" id="tab-search" oninput="renderContent()" placeholder="Search..." class="w-full pl-12 pr-4 py-3 bg-slate-50 border-none rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold">
+                    </div>
+                </div>
+                <div id="tab-content"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        const tid = new URLSearchParams(window.location.search).get('id');
+
+        let tournament = null;
+        let activeTab = 'matches';
+        let rawData = { matches: [], teams: [], personnel: [] };
+
+        async function init() {
+            if (!tid) {
+                showError("No ID provided", "Please select a tournament from the dashboard.");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/tournaments/${tid}`);
+                if (res.status === 404) {
+                    showError("Tournament Not Found", `ID ${tid} does not exist in the database or was deleted.`);
+                    return;
+                }
+                if (!res.ok) throw new Error(`Server returned ${res.status}`);
+                
+                tournament = await res.json();
+                updateHeader();
+                await fetchAllRelatedData();
+                switchTab('matches');
+            } catch (err) {
+                console.error("Initialization Error:", err);
+                showError("Connection Failed", "Unable to reach the server. Is server.js running at http://localhost:3000?");
+            }
+        }
+
+        function updateHeader() {
+            document.getElementById('nav-tournament-name').innerText = tournament.name;
+            document.getElementById('header-name').innerText = tournament.name;
+            document.getElementById('display-location').innerText = `${tournament.venue || 'Stadium TBA'}, ${tournament.city || ''}`;
+            document.getElementById('display-dates').innerText = `${tournament.start_date || 'TBA'} to ${tournament.end_date || 'TBA'}`;
+            document.getElementById('display-section').innerText = tournament.section;
+            document.getElementById('display-gender').innerText = tournament.gender;
+            document.getElementById('display-format').innerText = tournament.format;
+            document.getElementById('display-time').innerText = `${Math.floor(tournament.max_time_per_turn / 60)}m per turn`;
+
+            const strip = document.getElementById('hero-strip');
+            const badge = document.getElementById('badge-status');
+            badge.innerText = tournament.status;
+            if (tournament.status === 'Live') {
+                strip.className = 'absolute top-0 left-0 w-2 h-full bg-green-500';
+                badge.className = 'bg-green-100 text-green-700 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5';
+                badge.innerHTML = `<span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span> Live`;
+            }
+        }
+
+        async function fetchAllRelatedData() {
+            try {
+                const [mRes, tRes, pRes] = await Promise.all([
+                    fetch(`${API_BASE}/matches?tournament_id=${tid}`),
+                    fetch(`${API_BASE}/teams?section=${tournament.section}&gender=${tournament.gender}`),
+                    fetch(`${API_BASE}/personnel`)
+                ]);
+
+                rawData.matches = await mRes.json();
+                rawData.teams = await tRes.json();
+                rawData.personnel = await pRes.json();
+
+                document.getElementById('count-matches').innerText = rawData.matches.length;
+                document.getElementById('count-teams').innerText = rawData.teams.length;
+                document.getElementById('count-officials').innerText = rawData.personnel.filter(p => ['Referee','Umpire','Scorer'].includes(p.role)).length;
+            } catch (err) {
+                console.error("Data Fetching Error:", err);
+            }
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            ['matches', 'teams', 'officials'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                el.className = t === tab ? el.className.replace('tab-inactive', 'tab-active') : el.className.replace('tab-active', 'tab-inactive');
+            });
+            
+            const actions = {
+                matches: `<a href="create-match.html?tournament_id=${tid}" class="bg-blue-600 text-white px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2 shadow-lg shadow-blue-100"><i class="fa-solid fa-plus"></i> Create Match</a>`,
+                teams: `<a href="create-team.html" class="bg-blue-600 text-white px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2 shadow-lg shadow-blue-100"><i class="fa-solid fa-plus"></i> Add Team</a>`,
+                officials: `<a href="create-official.html" class="bg-blue-600 text-white px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2 shadow-lg shadow-blue-100"><i class="fa-solid fa-plus"></i> Add Official</a>`
+            };
+            document.getElementById('tab-actions').innerHTML = actions[tab] || '';
+            renderContent();
+        }
+
+        function renderContent() {
+            const container = document.getElementById('tab-content');
+            const search = document.getElementById('tab-search').value.toLowerCase();
+
+            if (activeTab === 'matches') {
+                const filtered = rawData.matches.filter(m => m.team_a_name.toLowerCase().includes(search) || m.team_b_name.toLowerCase().includes(search));
+                container.innerHTML = `<div class="p-6 space-y-4">` + filtered.map(m => `
+                    <div class="bg-slate-50 border border-slate-100 rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 hover:bg-white hover:shadow-xl transition-all cursor-pointer group" onclick="window.location.href='match-selection.html?id=${m.id}'">
+                        <div class="flex items-center gap-6">
+                            <div class="text-center min-w-[80px]">
+                                <span class="text-[9px] font-black uppercase text-slate-400">Match #${m.match_no}</span>
+                                <p class="text-lg font-black text-slate-900 leading-tight mt-1">${m.match_time}</p>
+                            </div>
+                            <div class="h-10 w-px bg-slate-200"></div>
+                            <div class="flex items-center gap-8">
+                                <div class="text-center w-32"><p class="font-bold text-slate-900 truncate uppercase tracking-tight">${m.team_a_name}</p></div>
+                                <div class="px-4 py-1 bg-white border border-slate-200 rounded-full text-sm font-black text-slate-900 group-hover:border-blue-200 transition-colors">${m.score_a} - ${m.score_b}</div>
+                                <div class="text-center w-32"><p class="font-bold text-slate-900 truncate uppercase tracking-tight">${m.team_b_name}</p></div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-blue-500 transition-all"></i>
+                    </div>
+                `).join('') + `</div>`;
+            } else if (activeTab === 'teams') {
+                const filtered = rawData.teams.filter(t => t.name.toLowerCase().includes(search));
+                container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-6 p-6">` + filtered.map(t => `
+                    <div class="p-5 border border-slate-100 rounded-2xl bg-slate-50 flex items-center gap-4 hover:bg-white hover:shadow-lg transition-all cursor-pointer group">
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center font-black text-white" style="background-color: ${t.color_code || '#2563eb'}">${t.short_name}</div>
+                        <div>
+                            <p class="font-bold text-slate-900 leading-none group-hover:text-blue-600 transition-colors">${t.name}</p>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase mt-2 tracking-tighter">${t.city}, ${t.state}</p>
+                        </div>
+                    </div>
+                `).join('') + `</div>`;
+            } else if (activeTab === 'officials') {
+                const officials = rawData.personnel.filter(p => ['Referee','Umpire','Scorer'].includes(p.role));
+                container.innerHTML = `<div class="p-6 overflow-x-auto"><table class="w-full text-left">
+                    <thead><tr class="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100"><th class="pb-4 px-4">Name</th><th class="pb-4">Role</th><th class="pb-4">Status</th></tr></thead>
+                    <tbody class="divide-y divide-slate-50">${officials.map(p => `
+                        <tr>
+                            <td class="py-4 px-4 font-bold text-slate-900">${p.first_name} ${p.last_name}</td>
+                            <td class="py-4 text-xs font-bold text-blue-600 uppercase">${p.role}</td>
+                            <td class="py-4 text-[10px] font-black uppercase text-green-500">${p.status}</td>
+                        </tr>`).join('')}</tbody></table></div>`;
+            }
+        }
+
+        function showError(title, sub) {
+            document.getElementById('main-content').innerHTML = `
+                <div class="py-20 flex flex-col items-center justify-center text-center bg-white rounded-3xl border border-slate-200">
+                    <div class="w-20 h-20 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mb-6"><i class="fa-solid fa-circle-exclamation text-4xl"></i></div>
+                    <h1 class="text-3xl font-black text-slate-900">${title}</h1>
+                    <p class="text-slate-500 mt-2 max-w-sm mx-auto">${sub}</p>
+                    <a href="index.html" class="mt-8 bg-blue-600 text-white px-8 py-3 rounded-xl font-bold shadow-lg">Back to Dashboard</a>
+                </div>`;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
